@@ -672,9 +672,9 @@ class ViewerActivity : AppCompatActivity(), PdfDocumentView.Listener, TtsReader.
 
     // ---------- v1.7 글자 모드·큰 글씨 / 읽어 주기 / 형광펜·펜·메모 ----------
 
-    /** 쪽 글 가져오기: 확대 시 화면 영역 OCR 우선, 기본 화면은 문서 글자 → 변환 글자 → 전체 OCR */
+    /** 쪽 글 가져오기: 이미지/확대 시 화면 영역 OCR 우선, 기본 문서는 문서 글자 → 변환 글자 → 전체 OCR */
     private fun pageTextOf(page: Int, preferVisible: Boolean = false, done: (String?) -> Unit) {
-        if (preferVisible && pdfView.isZoomedForOcr && page == pdfView.currentPage) {
+        if (preferVisible && (pdfView.isZoomedForOcr || pdfView.isImage) && page == pdfView.currentPage) {
             if (findViewById<View>(R.id.ttsBar).visibility == View.VISIBLE) {
                 findViewById<TextView>(R.id.ttsInfo).text = "화면 영역 글자 인식 중(OCR)..."
             }
@@ -722,6 +722,8 @@ class ViewerActivity : AppCompatActivity(), PdfDocumentView.Listener, TtsReader.
     }
 
     private var tmPageNo = 0
+    private var tmVisibleOnly = false
+    private var tmLoadedText: String? = null
 
     private fun setupV17() {
         findViewById<View>(R.id.tmClose).setOnClickListener { closeTextMode() }
@@ -769,7 +771,9 @@ class ViewerActivity : AppCompatActivity(), PdfDocumentView.Listener, TtsReader.
     private fun showTextPage(p: Int, preferVisible: Boolean = false) {
         tmPageNo = p.coerceIn(0, max(0, pageTotal - 1))
         val tv = findViewById<TextView>(R.id.tmText)
-        val visibleOnly = preferVisible && pdfView.isZoomedForOcr && tmPageNo == pdfView.currentPage
+        val visibleOnly = (preferVisible || pdfView.isImage) && pdfView.isZoomedForOcr && tmPageNo == pdfView.currentPage
+        tmVisibleOnly = visibleOnly
+        tmLoadedText = null
         findViewById<TextView>(R.id.tmPage).text = if (visibleOnly) "${tmPageNo + 1} / $pageTotal 쪽 (화면 영역)" else "${tmPageNo + 1} / $pageTotal 쪽"
         tv.text = when {
             visibleOnly -> "화면 영역 글자 인식 중(OCR)…"
@@ -777,8 +781,9 @@ class ViewerActivity : AppCompatActivity(), PdfDocumentView.Listener, TtsReader.
             else -> "글을 읽어 오는 중…"
         }
         val want = tmPageNo
-        pageTextOf(want, preferVisible = visibleOnly) { t ->
+        pageTextOf(want, preferVisible = visibleOnly || pdfView.isImage) { t ->
             if (want != tmPageNo || isDestroyed) return@pageTextOf
+            tmLoadedText = t
             tv.text = if (t.isNullOrBlank()) "이 영역에는 읽을 수 있는 글자가 없습니다."
             else tidy(t)
             findViewById<ScrollView>(R.id.tmScroll).scrollTo(0, 0)
@@ -813,6 +818,7 @@ class ViewerActivity : AppCompatActivity(), PdfDocumentView.Listener, TtsReader.
     private var tts: TtsReader? = null
     private var ttsVisibleOnly = false
     private var ttsVisiblePage = -1
+    private var ttsPresetText: String? = null
 
     private fun toggleTts() {
         if (pageTotal == 0) return
@@ -820,15 +826,20 @@ class ViewerActivity : AppCompatActivity(), PdfDocumentView.Listener, TtsReader.
         if (r != null && findViewById<View>(R.id.ttsBar).visibility == View.VISIBLE) { stopTts(); return }
         val inTextMode = findViewById<View>(R.id.textModeBox).visibility == View.VISIBLE
         val from = if (inTextMode) tmPageNo else pdfView.currentPage
-        ttsVisibleOnly = !inTextMode && pdfView.isZoomedForOcr
+        ttsVisibleOnly = if (inTextMode) tmVisibleOnly else (pdfView.isZoomedForOcr || pdfView.isImage)
         ttsVisiblePage = from
+        ttsPresetText = if (inTextMode && !tmLoadedText.isNullOrBlank()) tmLoadedText else null
         val reader = r ?: TtsReader(
             this,
             { p, done ->
                 if (ttsVisibleOnly && p != ttsVisiblePage) {
                     done(null)
+                } else if (p == ttsVisiblePage && !ttsPresetText.isNullOrBlank()) {
+                    val preset = ttsPresetText
+                    ttsPresetText = null
+                    done(preset)
                 } else {
-                    pageTextOf(p, preferVisible = ttsVisibleOnly && p == ttsVisiblePage, done = done)
+                    pageTextOf(p, preferVisible = (ttsVisibleOnly || pdfView.isImage) && p == ttsVisiblePage, done = done)
                 }
             },
             { if (ttsVisibleOnly) ttsVisiblePage + 1 else pageTotal },
