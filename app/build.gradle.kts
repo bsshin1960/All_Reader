@@ -15,7 +15,7 @@ android {
         minSdk = 26
         targetSdk = 36
         versionCode = 15
-        versionName = "1.8"
+        versionName = "0.9"
         // AI 부품은 최신 휴대폰(64비트 ARM)용만 넣어 용량을 줄인다
         ndk {
             abiFilters += listOf("arm64-v8a")
