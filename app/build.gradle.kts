@@ -3,7 +3,7 @@ plugins {
 }
 
 android {
-    namespace = "com.roc.allviewer"
+    namespace = "com.bf.allreader"
     compileSdk {
         version = release(36) {
             minorApiLevel = 1
@@ -11,11 +11,11 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.roc.allreader"
+        applicationId = "com.bf.allreader"
         minSdk = 26
         targetSdk = 36
-        versionCode = 14
-        versionName = "1.7"
+        versionCode = 15
+        versionName = "1.8"
         // AI 부품은 최신 휴대폰(64비트 ARM)용만 넣어 용량을 줄인다
         ndk {
             abiFilters += listOf("arm64-v8a")
@@ -48,4 +48,8 @@ dependencies {
     implementation("org.tensorflow:tensorflow-lite:2.16.1")
     // 새 PDF 엔진(pdfium, Apache-2.0): 암호·목차·링크·글자 찾기를 모든 휴대폰에서
     implementation("io.legere:pdfiumandroid:1.0.32")
+    // 온디바이스 한국어·영문 OCR(번들형, 인터넷 불필요)
+    implementation("com.google.mlkit:text-recognition-korean:16.0.1")
+    // Google 공식 로그인(OAuth 2.0) — 앱 내 Google Drive 전용 탐색기 연동용
+    implementation("com.google.android.gms:play-services-auth:21.3.0")
 }

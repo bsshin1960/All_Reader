@@ -19,6 +19,24 @@
                     android:layout_marginStart="8dp" android:maxLines="1" android:text="파일 열기"
                     android:textColor="@color/ink" android:textSize="14sp" />
             </LinearLayout>
+            <LinearLayout android:id="@+id/dmGoogleDrive" android:layout_width="match_parent" android:layout_height="42dp"
+                android:background="?attr/selectableItemBackground" android:gravity="center_vertical"
+                android:orientation="horizontal" android:paddingStart="8dp" android:paddingEnd="4dp">
+                <TextView android:layout_width="24dp" android:layout_height="24dp" android:background="@drawable/icon_circle"
+                    android:gravity="center" android:text="☁" android:textSize="11sp" />
+                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                    android:layout_marginStart="8dp" android:maxLines="1" android:text="구글 드라이브"
+                    android:textColor="@color/ink" android:textSize="14sp" />
+            </LinearLayout>
+            <LinearLayout android:id="@+id/dmCloudSystem" android:layout_width="match_parent" android:layout_height="42dp"
+                android:background="?attr/selectableItemBackground" android:gravity="center_vertical"
+                android:orientation="horizontal" android:paddingStart="8dp" android:paddingEnd="4dp">
+                <TextView android:layout_width="24dp" android:layout_height="24dp" android:background="@drawable/icon_circle"
+                    android:gravity="center" android:text="🌐" android:textSize="11sp" />
+                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                    android:layout_marginStart="8dp" android:maxLines="1" android:text="클라우드 열기"
+                    android:textColor="@color/ink" android:textSize="14sp" />
+            </LinearLayout>
             <LinearLayout android:id="@+id/dmRefresh" android:layout_width="match_parent" android:layout_height="42dp"
                 android:background="?attr/selectableItemBackground" android:gravity="center_vertical"
                 android:orientation="horizontal" android:paddingStart="8dp" android:paddingEnd="4dp">
