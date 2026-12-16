@@ -25,53 +25,121 @@ class FileRepository(private val context: Context) {
             ) == PackageManager.PERMISSION_GRANTED
         }
 
-    fun scanDocuments(): List<DocFile> {
-        val result = LinkedHashMap<String, DocFile>()
+    private fun cacheFile(): File = File(context.cacheDir, "doc_index_v1.tsv")
+
+    /** 디스크 캐시에 저장된 문서 목록을 빠르게 불러온다(앱 재실행 시 0.1초 즉시 표시용). */
+    fun loadCachedDocuments(): List<DocFile> {
+        val f = cacheFile()
+        if (!f.isFile) return emptyList()
+        return try {
+            val out = ArrayList<DocFile>()
+            f.bufferedReader(Charsets.UTF_8).useLines { lines ->
+                for (line in lines) {
+                    val parts = line.split('\t')
+                    if (parts.size < 5) continue
+                    val fmt = DocFormat.entries.firstOrNull { it.name == parts[4] } ?: continue
+                    val size = parts[2].toLongOrNull() ?: 0L
+                    val mod = parts[3].toLongOrNull() ?: 0L
+                    out.add(DocFile(parts[0], parts[1], size, mod, fmt))
+                }
+            }
+            out
+        } catch (_: Exception) {
+            emptyList()
+        }
+    }
+
+    /** 스캔 결과를 디스크 캐시에 원자적으로 저장한다. */
+    fun saveCachedDocuments(docs: List<DocFile>) {
         try {
-            queryMediaStore(result)
-        } catch (e: Exception) {
-            // 미디어 저장소 조회 실패 시 폴더를 직접 찾는다.
+            val tmp = File(context.cacheDir, "doc_index_v1.tsv.tmp")
+            tmp.bufferedWriter(Charsets.UTF_8).use { w ->
+                for (d in docs) {
+                    val fmt = d.format ?: continue
+                    if (d.isDir || d.isUp || d.id.contains('\t') || d.id.contains('\n')) continue
+                    val safeName = d.name.replace('\t', ' ').replace('\n', ' ')
+                    w.write("${d.id}\t$safeName\t${d.size}\t${d.modified}\t${fmt.name}\n")
+                }
+            }
+            val dst = cacheFile()
+            if (dst.exists()) dst.delete()
+            tmp.renameTo(dst)
+        } catch (_: Exception) {
+        }
+    }
+
+    /**
+     * 2단계 고속 스캔:
+     * 1단계 — 문서(PDF·Word·PPT·Excel·HWP·TXT)를 먼저 빠르게 찾아 onPartial 로 즉시 표시
+     * 2단계 — 이미지(IMG)를 합쳐 전체 목록을 완성하고 디스크 캐시에 저장
+     */
+    fun scanDocumentsProgressive(onPartial: ((List<DocFile>) -> Unit)? = null): List<DocFile> {
+        val result = LinkedHashMap<String, DocFile>()
+        val docExts = DocFormat.entries.filter { it != DocFormat.IMG }.flatMap { it.extensions }
+        val imgExts = DocFormat.IMG.extensions
+
+        // 1단계: 문서 파일만 먼저 빠르게 조회 (사진 수만 장을 기다리지 않음)
+        try {
+            queryMediaStore(result, docExts)
+        } catch (_: Exception) {
+        }
+        for (d in listOf(Environment.DIRECTORY_DOWNLOADS, Environment.DIRECTORY_DOCUMENTS)) {
+            try {
+                walk(Environment.getExternalStoragePublicDirectory(d), 3, result)
+            } catch (_: Exception) {
+            }
+        }
+        if (onPartial != null && result.isNotEmpty()) {
+            onPartial(result.values.sortedByDescending { it.modified })
+        }
+
+        // 2단계: 이미지 파일 합류
+        try {
+            queryMediaStore(result, imgExts)
+        } catch (_: Exception) {
         }
         if (result.isEmpty()) {
             try {
                 walk(Environment.getExternalStorageDirectory(), 0, result)
-            } catch (e: Exception) {
-            }
-        } else {
-            // 미디어 저장소에 아직 등록되지 않은 새 파일(방금 받은 파일 등)도 찾도록
-            // 자주 쓰는 폴더(다운로드·문서)는 직접 한 번 더 살펴본다.
-            for (d in listOf(Environment.DIRECTORY_DOWNLOADS, Environment.DIRECTORY_DOCUMENTS)) {
-                try {
-                    walk(Environment.getExternalStoragePublicDirectory(d), 3, result)
-                } catch (e: Exception) {
-                }
+            } catch (_: Exception) {
             }
         }
-        return result.values.sortedByDescending { it.modified }
+        val finalDocs = result.values.sortedByDescending { it.modified }
+        saveCachedDocuments(finalDocs)
+        return finalDocs
     }
 
+    fun scanDocuments(): List<DocFile> = scanDocumentsProgressive(null)
+
     @Suppress("DEPRECATION")
-    private fun queryMediaStore(out: MutableMap<String, DocFile>) {
+    private fun queryMediaStore(out: MutableMap<String, DocFile>, exts: List<String>) {
+        if (exts.isEmpty()) return
         val uri = MediaStore.Files.getContentUri("external")
         val dataCol = MediaStore.Files.FileColumns.DATA
         val sizeCol = MediaStore.Files.FileColumns.SIZE
         val modCol = MediaStore.Files.FileColumns.DATE_MODIFIED
-        val exts = DocFormat.allExtensions
-        val selection = exts.joinToString(" OR ") { "$dataCol LIKE ?" }
+        val extCond = exts.joinToString(" OR ") { "$dataCol LIKE ?" }
+        val selection = "$sizeCol > 0 AND ($extCond)"
         val args = exts.map { "%.$it" }.toTypedArray()
-        context.contentResolver.query(uri, arrayOf(dataCol, sizeCol, modCol), selection, args, null)
-            ?.use { c ->
-                val iData = c.getColumnIndexOrThrow(dataCol)
-                val iSize = c.getColumnIndexOrThrow(sizeCol)
-                val iMod = c.getColumnIndexOrThrow(modCol)
-                while (c.moveToNext()) {
-                    val path = c.getString(iData) ?: continue
-                    val f = File(path)
-                    if (!f.isFile) continue
-                    val fmt = DocFormat.fromName(f.name) ?: continue
-                    out[path] = DocFile(path, f.name, c.getLong(iSize), c.getLong(iMod) * 1000L, fmt)
-                }
+        context.contentResolver.query(
+            uri,
+            arrayOf(dataCol, sizeCol, modCol),
+            selection,
+            args,
+            "$modCol DESC"
+        )?.use { c ->
+            val iData = c.getColumnIndexOrThrow(dataCol)
+            val iSize = c.getColumnIndexOrThrow(sizeCol)
+            val iMod = c.getColumnIndexOrThrow(modCol)
+            while (c.moveToNext()) {
+                val path = c.getString(iData) ?: continue
+                if (path.isEmpty() || out.containsKey(path)) continue
+                val name = path.substringAfterLast('/')
+                if (name.startsWith(".")) continue
+                val fmt = DocFormat.fromName(name) ?: continue
+                out[path] = DocFile(path, name, c.getLong(iSize), c.getLong(iMod) * 1000L, fmt)
             }
+        }
     }
 
     private fun walk(dir: File, depth: Int, out: MutableMap<String, DocFile>) {

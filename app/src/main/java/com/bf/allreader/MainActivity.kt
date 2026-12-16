@@ -103,12 +103,17 @@ class MainActivity : AppCompatActivity() {
             tab = try { Tab.valueOf(st.getString("tab") ?: "HOME") } catch (e: Exception) { Tab.HOME }
             filter = st.getString("filter")?.let { n -> DocFormat.entries.firstOrNull { it.name == n } }
         }
-        cachedDocs?.let {
-            allDocs = it
-            scanned = true
-        }
-
         repo = FileRepository(this)
+        if (cachedDocs != null) {
+            allDocs = cachedDocs!!
+            scanned = true
+        } else {
+            val disk = repo.loadCachedDocuments()
+            if (disk.isNotEmpty()) {
+                allDocs = disk
+                cachedDocs = disk
+            }
+        }
         list = findViewById(R.id.list)
         empty = findViewById(R.id.empty)
         progress = findViewById(R.id.progress)
@@ -477,20 +482,31 @@ class MainActivity : AppCompatActivity() {
 
     private fun refresh(force: Boolean) {
         if (repo.hasStorageAccess() && (!scanned || force)) {
-            scan()
+            scan(force)
         } else {
             showList()
         }
     }
 
-    private fun scan() {
+    private fun scan(force: Boolean = false) {
         if (scanning) return
         scanning = true
-        progress.visibility = View.VISIBLE
+        val silent = !force && allDocs.isNotEmpty()
+        if (!silent) progress.visibility = View.VISIBLE
         showList()
         Thread {
-            val docs = repo.scanDocuments()
+            val docs = repo.scanDocumentsProgressive(
+                onPartial = if (silent) null else { partial ->
+                    runOnUiThread {
+                        if (isDestroyed) return@runOnUiThread
+                        allDocs = partial
+                        progress.visibility = View.GONE
+                        showList()
+                    }
+                }
+            )
             runOnUiThread {
+                if (isDestroyed) return@runOnUiThread
                 allDocs = docs
                 cachedDocs = docs
                 scanned = true
@@ -747,6 +763,7 @@ class MainActivity : AppCompatActivity() {
         for (a in added) DocFormat.fromName(a.name)?.let { list.add(DocFile(a.absolutePath, a.name, a.length(), a.lastModified(), it)) }
         allDocs = list
         cachedDocs = list
+        Thread { repo.saveCachedDocuments(list) }.start()
         android.media.MediaScannerConnection.scanFile(this, (removed + added.map { it.absolutePath }).toTypedArray(), null, null)
         showList()
     }
