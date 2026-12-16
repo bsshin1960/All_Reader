@@ -193,11 +193,13 @@ class PdfDocumentView @JvmOverloads constructor(
     private var pageRow = IntArray(0)      // 쪽 → 줄
     private var rowFirst = IntArray(0)     // 줄 → 첫 쪽
     private var rowTop = DoubleArray(0)    // 줄 윗변(배율 1)
+    private var rowH = FloatArray(0)       // 줄 실제 높이(가로 화면 세로 문서는 폭 맞춤 높이)
     private var totalBaseH = 0.0
     private var layoutWidth = 0
     private var layoutHeight = 0
     private var slotH = 0f                 // 슬라이드 한 칸 높이(= 화면 높이)
     private var currentRow = 0
+    private var currentStop = 0            // 슬라이드 한 쪽 안의 현재 구간 번호(0 = 맨 위)
     private val gap = 8f * resources.displayMetrics.density
 
     private var sx = 0.0
@@ -441,9 +443,10 @@ class PdfDocumentView @JvmOverloads constructor(
         val per = if (spread && n > 1) 2 else 1
         val rows = (n + per - 1) / per
         baseX = FloatArray(n); baseTop = DoubleArray(n); baseW = FloatArray(n); baseH = FloatArray(n)
-        pageRow = IntArray(n); rowFirst = IntArray(rows); rowTop = DoubleArray(rows)
+        pageRow = IntArray(n); rowFirst = IntArray(rows); rowTop = DoubleArray(rows); rowH = FloatArray(rows)
         val W = width.toFloat()
         slotH = height.toFloat()
+        val isLand = width > height
         var y = if (slideMode) 0.0 else gap.toDouble()
         for (r in 0 until rows) {
             val a = r * per
@@ -452,20 +455,28 @@ class PdfDocumentView @JvmOverloads constructor(
             var aspect = 0f
             for (i in a until b) aspect += pageW[i] / pageH[i]
             val cnt = b - a
+            val fitWidthH = W * pageH[a] / pageW[a]
+            val tallSlideInLand = slideMode && isLand && per == 1 && fitWidthH > slotH * 1.15f
             val h: Float
-            if (slideMode) {
+            if (tallSlideInLand) {
+                // 가로 모드에서 세로로 긴 문서(A4 PDF/PPT 등): 화면 가로 폭에 꽉 차게 크게 표시
+                h = fitWidthH
+            } else if (slideMode) {
                 h = min((W - gap * (cnt + 1)) / aspect, slotH - gap * 2)
             } else if (per == 1) {
-                h = W * pageH[a] / pageW[a]          // 한 쪽 줄: 쪽 폭 = 화면 폭(이전과 같음)
+                h = fitWidthH                        // 한 쪽 줄: 쪽 폭 = 화면 폭(가로 모드에서도 크게 표시)
             } else {
                 h = (W - gap * (cnt + 1)) / aspect
             }
             var rowW = 0f
             for (i in a until b) rowW += h * pageW[i] / pageH[i]
             rowW += gap * (cnt - 1)
-            var x = if (per == 1 && !slideMode) 0f else (W - rowW) / 2f
-            val top = if (slideMode) r * slotH + (slotH - h) / 2.0 else y
-            rowTop[r] = if (slideMode) r * slotH.toDouble() else y
+            val xStart = if (per == 1 && (!slideMode || tallSlideInLand)) 0f else (W - rowW) / 2f
+            val top = if (slideMode && !tallSlideInLand) y + (slotH - h) / 2.0 else y
+            val rHeight = if (slideMode && !tallSlideInLand) slotH else h
+            rowTop[r] = y
+            rowH[r] = rHeight
+            var x = xStart
             for (i in a until b) {
                 pageRow[i] = r
                 baseW[i] = h * pageW[i] / pageH[i]
@@ -474,12 +485,27 @@ class PdfDocumentView @JvmOverloads constructor(
                 baseTop[i] = top
                 x += baseW[i] + gap
             }
-            y += h + gap
+            y += rHeight + if (slideMode && !tallSlideInLand) 0.0 else gap.toDouble()
         }
-        totalBaseH = if (slideMode) rows * slotH.toDouble() else y
+        totalBaseH = y
         tileCache.evictAll()
         thumbCache.evictAll()
         clampScroll()
+    }
+
+    /** 슬라이드 모드에서 r번째 줄을 좌우로 넘길 때의 세로 위치 목록(세로로 긴 페이지는 약 1/3 구간씩 분할) */
+    private fun slideStops(r: Int): List<Double> {
+        if (r !in rowTop.indices || r !in rowH.indices || height <= 0) return listOf(0.0)
+        val top = rowTop[r]
+        val maxOff = max(0.0, rowH[r].toDouble() - height.toDouble())
+        if (maxOff <= 12.0) return listOf(top)
+        // 한 번 넘길 때 약 88% 전진(12% 겹침으로 글자 잘림 방지), A4 세로 가로화면 기준 약 3구간(상·중·하)
+        val steps = max(2, ceil(maxOff / (height * 0.88)).toInt())
+        val out = ArrayList<Double>(steps + 1)
+        for (k in 0..steps) {
+            out.add(top + maxOff * k / steps)
+        }
+        return out
     }
 
     private fun contentW(): Double = width.toDouble() * zoom
@@ -490,8 +516,10 @@ class PdfDocumentView @JvmOverloads constructor(
     private fun minScrollY(): Double =
         if (slideMode && rowTop.isNotEmpty()) rowTop[currentRow.coerceIn(0, rowTop.size - 1)] * zoom else 0.0
     private fun maxScrollY(): Double =
-        if (slideMode && rowTop.isNotEmpty()) minScrollY() + max(0.0, slotH.toDouble() * zoom - height)
-        else max(0.0, contentH() - height)
+        if (slideMode && rowTop.isNotEmpty() && rowH.isNotEmpty()) {
+            val r = currentRow.coerceIn(0, rowTop.size - 1)
+            minScrollY() + max(0.0, rowH[r].toDouble() * zoom - height)
+        } else max(0.0, contentH() - height)
 
     private fun clampScroll() {
         sx = sx.coerceIn(0.0, maxScrollX())
@@ -500,11 +528,14 @@ class PdfDocumentView @JvmOverloads constructor(
 
     private fun scrollByPx(dx: Float, dy: Float) {
         if (slideMode && atFit()) {
-            // 슬라이드: 손가락을 따라 장이 좌우로 밀린다(놓으면 넘기거나 되돌아감)
+            // 슬라이드: 손가락을 따라 장(또는 구간)이 좌우로 밀린다(놓으면 넘기거나 되돌아감)
             val limit = width.toFloat()
             var d = -dx
-            val r = currentRow
-            if ((r == 0 && rubberX + d > 0) || (r == rowFirst.size - 1 && rubberX + d < 0)) d *= 0.35f
+            val r = currentRow.coerceIn(0, max(0, rowFirst.size - 1))
+            val stops = slideStops(r)
+            val atVeryStart = r == 0 && currentStop <= 0
+            val atVeryEnd = r == rowFirst.size - 1 && currentStop >= stops.size - 1
+            if ((atVeryStart && rubberX + d > 0) || (atVeryEnd && rubberX + d < 0)) d *= 0.35f
             rubberX = (rubberX + d).coerceIn(-limit, limit)
             invalidate()
             return
@@ -577,6 +608,7 @@ class PdfDocumentView @JvmOverloads constructor(
         scroller.forceFinished(true)
         if (slideMode) {
             currentRow = pageRow[p]
+            currentStop = 0
             zoom = 1f
             rubberX = 0f
             sx = 0.0
@@ -590,23 +622,63 @@ class PdfDocumentView @JvmOverloads constructor(
         invalidate()
     }
 
-    /** 슬라이드: 다음(+1)·이전(-1) 장으로 넘긴다(움직이며). 넘길 장이 없으면 false */
+    /** 슬라이드: 다음(+1)·이전(-1) 구간(또는 다음·이전 쪽)으로 넘긴다. 넘길 구간이 없으면 false */
     fun slideBy(dir: Int): Boolean {
         if (!slideMode || rowFirst.isEmpty()) return false
-        val target = currentRow + dir
-        if (target !in rowFirst.indices) {
-            animateRubber(0f, null)
-            return false
+        val r = currentRow.coerceIn(0, rowFirst.size - 1)
+        val curStops = slideStops(r)
+        val nextRow: Int
+        val nextStop: Int
+        val nextSy: Double
+
+        if (dir > 0) {
+            if (currentStop + 1 < curStops.size) {
+                nextRow = r
+                nextStop = currentStop + 1
+                nextSy = curStops[nextStop]
+            } else if (r + 1 < rowFirst.size) {
+                nextRow = r + 1
+                nextStop = 0
+                nextSy = slideStops(nextRow)[0]
+            } else {
+                animateRubber(0f, null)
+                return false
+            }
+        } else {
+            if (currentStop > 0) {
+                nextRow = r
+                nextStop = currentStop - 1
+                nextSy = curStops[nextStop]
+            } else if (r - 1 >= 0) {
+                nextRow = r - 1
+                val prevStops = slideStops(nextRow)
+                nextStop = prevStops.size - 1
+                nextSy = prevStops[nextStop]
+            } else {
+                animateRubber(0f, null)
+                return false
+            }
         }
+
         if (!atFit()) {
-            goToPage(rowFirst[target])
+            currentRow = nextRow
+            currentStop = nextStop
+            zoom = 1f
+            rubberX = 0f
+            sx = 0.0
+            sy = nextSy
+            listener?.onZoomChanged(zoom)
+            clampScroll()
+            updateCurrentPage(true)
+            invalidate()
             return true
         }
         val out = if (dir > 0) -(width + gap) else (width + gap)
         animateRubber(out) {
-            currentRow = target
+            currentRow = nextRow
+            currentStop = nextStop
             sx = 0.0
-            sy = rowTop[target]
+            sy = nextSy
             rubberX = 0f
             clampScroll()
             updateCurrentPage(true)
@@ -1041,14 +1113,27 @@ class PdfDocumentView @JvmOverloads constructor(
         var last = -1
         if (slideMode) {
             val r = currentRow.coerceIn(0, rowFirst.size - 1)
+            val stops = slideStops(r)
+            val stopIdx = currentStop.coerceIn(0, stops.size - 1)
             drawRow(canvas, r, left, oy, zKey).let { first = it.first; last = it.second }
-            // 넘기는 중이면 옆 장도 함께 그린다
-            if (rubberX < 0f && r + 1 < rowFirst.size) {
-                val dy = (rowTop[r] - rowTop[r + 1]) * zoom
-                last = drawRow(canvas, r + 1, left + width + gap, oy + dy, zKey).second
-            } else if (rubberX > 0f && r > 0) {
-                val dy = (rowTop[r] - rowTop[r - 1]) * zoom
-                first = drawRow(canvas, r - 1, left - width - gap, oy + dy, zKey).first
+            // 넘기는 중이면 옆 구간(또는 옆 쪽)도 함께 그린다
+            if (rubberX < 0f) {
+                if (stopIdx + 1 < stops.size) {
+                    val nextOy = offY() - stops[stopIdx + 1] * zoom
+                    drawRow(canvas, r, left + width + gap, nextOy, zKey)
+                } else if (r + 1 < rowFirst.size) {
+                    val nextOy = offY() - slideStops(r + 1)[0] * zoom
+                    last = drawRow(canvas, r + 1, left + width + gap, nextOy, zKey).second
+                }
+            } else if (rubberX > 0f) {
+                if (stopIdx > 0) {
+                    val prevOy = offY() - stops[stopIdx - 1] * zoom
+                    drawRow(canvas, r, left - width - gap, prevOy, zKey)
+                } else if (r > 0) {
+                    val prevStops = slideStops(r - 1)
+                    val prevOy = offY() - prevStops[prevStops.size - 1] * zoom
+                    first = drawRow(canvas, r - 1, left - width - gap, prevOy, zKey).first
+                }
             }
         } else {
             var r = pageRow[pageAt(max(0.0, (sy - offY()) / zoom))]
