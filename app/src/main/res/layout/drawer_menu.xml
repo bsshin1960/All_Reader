@@ -10,7 +10,7 @@
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
         android:orientation="vertical" android:paddingTop="4dp" android:paddingBottom="4dp">
 
-            <LinearLayout android:id="@+id/dmOpen" android:layout_width="match_parent" android:layout_height="42dp"
+            <LinearLayout android:id="@+id/dmOpen" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="42dp" android:paddingTop="6dp" android:paddingBottom="6dp"
                 android:background="?attr/selectableItemBackground" android:gravity="center_vertical"
                 android:orientation="horizontal" android:paddingStart="8dp" android:paddingEnd="4dp">
                 <TextView android:layout_width="24dp" android:layout_height="24dp" android:background="@drawable/icon_circle"
@@ -19,7 +19,7 @@
                     android:layout_marginStart="8dp" android:maxLines="1" android:text="파일 열기"
                     android:textColor="@color/ink" android:textSize="14sp" />
             </LinearLayout>
-            <LinearLayout android:id="@+id/dmGoogleDrive" android:layout_width="match_parent" android:layout_height="42dp"
+            <LinearLayout android:id="@+id/dmGoogleDrive" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="42dp" android:paddingTop="6dp" android:paddingBottom="6dp"
                 android:background="?attr/selectableItemBackground" android:gravity="center_vertical"
                 android:orientation="horizontal" android:paddingStart="8dp" android:paddingEnd="4dp">
                 <TextView android:layout_width="24dp" android:layout_height="24dp" android:background="@drawable/icon_circle"
@@ -28,7 +28,7 @@
                     android:layout_marginStart="8dp" android:maxLines="1" android:text="구글 드라이브"
                     android:textColor="@color/ink" android:textSize="14sp" />
             </LinearLayout>
-            <LinearLayout android:id="@+id/dmCloudSystem" android:layout_width="match_parent" android:layout_height="42dp"
+            <LinearLayout android:id="@+id/dmCloudSystem" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="42dp" android:paddingTop="6dp" android:paddingBottom="6dp"
                 android:background="?attr/selectableItemBackground" android:gravity="center_vertical"
                 android:orientation="horizontal" android:paddingStart="8dp" android:paddingEnd="4dp">
                 <TextView android:layout_width="24dp" android:layout_height="24dp" android:background="@drawable/icon_circle"
@@ -37,7 +37,7 @@
                     android:layout_marginStart="8dp" android:maxLines="1" android:text="클라우드 열기"
                     android:textColor="@color/ink" android:textSize="14sp" />
             </LinearLayout>
-            <LinearLayout android:id="@+id/dmRefresh" android:layout_width="match_parent" android:layout_height="42dp"
+            <LinearLayout android:id="@+id/dmRefresh" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="42dp" android:paddingTop="6dp" android:paddingBottom="6dp"
                 android:background="?attr/selectableItemBackground" android:gravity="center_vertical"
                 android:orientation="horizontal" android:paddingStart="8dp" android:paddingEnd="4dp">
                 <TextView android:layout_width="24dp" android:layout_height="24dp" android:background="@drawable/icon_circle"
@@ -49,7 +49,7 @@
             <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginTop="2dp"
                 android:layout_marginBottom="2dp" android:layout_marginStart="8dp" android:layout_marginEnd="8dp"
                 android:background="@color/card_line" />
-            <LinearLayout android:id="@+id/dmRecent" android:layout_width="match_parent" android:layout_height="42dp"
+            <LinearLayout android:id="@+id/dmRecent" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="42dp" android:paddingTop="6dp" android:paddingBottom="6dp"
                 android:background="?attr/selectableItemBackground" android:gravity="center_vertical"
                 android:orientation="horizontal" android:paddingStart="8dp" android:paddingEnd="4dp">
                 <TextView android:layout_width="24dp" android:layout_height="24dp" android:background="@drawable/icon_circle"
@@ -58,7 +58,7 @@
                     android:layout_marginStart="8dp" android:maxLines="1" android:text="최근 문서"
                     android:textColor="@color/ink" android:textSize="14sp" />
             </LinearLayout>
-            <LinearLayout android:id="@+id/dmFav" android:layout_width="match_parent" android:layout_height="42dp"
+            <LinearLayout android:id="@+id/dmFav" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="42dp" android:paddingTop="6dp" android:paddingBottom="6dp"
                 android:background="?attr/selectableItemBackground" android:gravity="center_vertical"
                 android:orientation="horizontal" android:paddingStart="8dp" android:paddingEnd="4dp">
                 <TextView android:layout_width="24dp" android:layout_height="24dp" android:background="@drawable/icon_circle"
@@ -70,7 +70,7 @@
             <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginTop="2dp"
                 android:layout_marginBottom="2dp" android:layout_marginStart="8dp" android:layout_marginEnd="8dp"
                 android:background="@color/card_line" />
-            <LinearLayout android:id="@+id/dmTheme" android:layout_width="match_parent" android:layout_height="42dp"
+            <LinearLayout android:id="@+id/dmTheme" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="42dp" android:paddingTop="6dp" android:paddingBottom="6dp"
                 android:background="?attr/selectableItemBackground" android:gravity="center_vertical"
                 android:orientation="horizontal" android:paddingStart="8dp" android:paddingEnd="4dp">
                 <TextView android:layout_width="24dp" android:layout_height="24dp" android:background="@drawable/icon_circle"
@@ -79,7 +79,7 @@
                     android:layout_marginStart="8dp" android:maxLines="1" android:text="화면 테마"
                     android:textColor="@color/ink" android:textSize="14sp" />
             </LinearLayout>
-            <LinearLayout android:id="@+id/dmAccent" android:layout_width="match_parent" android:layout_height="42dp"
+            <LinearLayout android:id="@+id/dmAccent" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="42dp" android:paddingTop="6dp" android:paddingBottom="6dp"
                 android:background="?attr/selectableItemBackground" android:gravity="center_vertical"
                 android:orientation="horizontal" android:paddingStart="8dp" android:paddingEnd="4dp">
                 <TextView android:layout_width="24dp" android:layout_height="24dp" android:background="@drawable/icon_circle"
@@ -88,7 +88,7 @@
                     android:layout_marginStart="8dp" android:maxLines="1" android:text="색상 변경"
                     android:textColor="@color/ink" android:textSize="14sp" />
             </LinearLayout>
-            <LinearLayout android:id="@+id/dmSettings" android:layout_width="match_parent" android:layout_height="42dp"
+            <LinearLayout android:id="@+id/dmSettings" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="42dp" android:paddingTop="6dp" android:paddingBottom="6dp"
                 android:background="?attr/selectableItemBackground" android:gravity="center_vertical"
                 android:orientation="horizontal" android:paddingStart="8dp" android:paddingEnd="4dp">
                 <TextView android:layout_width="24dp" android:layout_height="24dp" android:background="@drawable/icon_circle"
@@ -100,7 +100,7 @@
             <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginTop="2dp"
                 android:layout_marginBottom="2dp" android:layout_marginStart="8dp" android:layout_marginEnd="8dp"
                 android:background="@color/card_line" />
-            <LinearLayout android:id="@+id/dmHelp" android:layout_width="match_parent" android:layout_height="42dp"
+            <LinearLayout android:id="@+id/dmHelp" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="42dp" android:paddingTop="6dp" android:paddingBottom="6dp"
                 android:background="?attr/selectableItemBackground" android:gravity="center_vertical"
                 android:orientation="horizontal" android:paddingStart="8dp" android:paddingEnd="4dp">
                 <TextView android:layout_width="24dp" android:layout_height="24dp" android:background="@drawable/icon_circle"
@@ -109,7 +109,7 @@
                     android:layout_marginStart="8dp" android:maxLines="1" android:text="사용 방법"
                     android:textColor="@color/ink" android:textSize="14sp" />
             </LinearLayout>
-            <LinearLayout android:id="@+id/dmAbout" android:layout_width="match_parent" android:layout_height="42dp"
+            <LinearLayout android:id="@+id/dmAbout" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="42dp" android:paddingTop="6dp" android:paddingBottom="6dp"
                 android:background="?attr/selectableItemBackground" android:gravity="center_vertical"
                 android:orientation="horizontal" android:paddingStart="8dp" android:paddingEnd="4dp">
                 <TextView android:layout_width="24dp" android:layout_height="24dp" android:background="@drawable/icon_circle"

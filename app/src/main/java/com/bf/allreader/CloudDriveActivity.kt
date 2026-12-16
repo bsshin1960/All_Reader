@@ -137,6 +137,10 @@ class CloudDriveActivity : AppCompatActivity() {
             }
         }
 
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(Ui.wrapFontScale(newBase))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         Ui.applyTheme(this)
         super.onCreate(savedInstanceState)

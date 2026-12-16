@@ -91,6 +91,15 @@ object Ui {
     )
     val THEMES = listOf("휴대폰 설정 따라가기", "라이트 (밝게)", "다크 (어둡게)")
 
+    /** 시스템 글자 크기가 과도하게 커도(1.5~2.0배) 버튼·메뉴 UI가 겹치거나 잘리지 않도록 최대 배율을 제한한다. */
+    fun wrapFontScale(base: Context, maxScale: Float = 1.25f): Context {
+        val cfg = base.resources.configuration
+        if (cfg.fontScale <= maxScale) return base
+        val next = Configuration(cfg)
+        next.fontScale = maxScale
+        return base.createConfigurationContext(next)
+    }
+
     /** super.onCreate 전에 부른다: 다크/라이트와 강조 색 적용 */
     fun applyTheme(a: Activity) {
         val mode = when (Prefs.theme(a)) {

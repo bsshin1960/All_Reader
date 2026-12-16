@@ -87,6 +87,10 @@ class MainActivity : AppCompatActivity() {
     private val legacyPermission =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { refresh(true) }
 
+    override fun attachBaseContext(newBase: android.content.Context) {
+        super.attachBaseContext(Ui.wrapFontScale(newBase))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         Ui.applyTheme(this)
         super.onCreate(savedInstanceState)

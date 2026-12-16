@@ -312,9 +312,15 @@
                 app:tint="?attr/colorPrimary" />
 
             <TextView
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
+                android:gravity="center"
+                android:maxLines="1"
+                android:ellipsize="end"
+                app:autoSizeTextType="uniform"
+                app:autoSizeMinTextSize="8sp"
+                app:autoSizeMaxTextSize="12sp"
                 android:text="확대"
                 android:textColor="?attr/colorPrimary"
                 android:textSize="12sp" />
@@ -338,9 +344,15 @@
                 app:tint="@color/gray" />
 
             <TextView
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
+                android:gravity="center"
+                android:maxLines="1"
+                android:ellipsize="end"
+                app:autoSizeTextType="uniform"
+                app:autoSizeMinTextSize="8sp"
+                app:autoSizeMaxTextSize="12sp"
                 android:text="슬라이드"
                 android:textColor="@color/gray"
                 android:textSize="12sp" />
@@ -364,9 +376,15 @@
                 app:tint="@color/gray" />
 
             <TextView
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
+                android:gravity="center"
+                android:maxLines="1"
+                android:ellipsize="end"
+                app:autoSizeTextType="uniform"
+                app:autoSizeMinTextSize="8sp"
+                app:autoSizeMaxTextSize="12sp"
                 android:text="큰 글씨"
                 android:textColor="@color/gray"
                 android:textSize="12sp" />
@@ -390,9 +408,15 @@
                 app:tint="?attr/colorPrimary" />
 
             <TextView
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
+                android:gravity="center"
+                android:maxLines="1"
+                android:ellipsize="end"
+                app:autoSizeTextType="uniform"
+                app:autoSizeMinTextSize="8sp"
+                app:autoSizeMaxTextSize="12sp"
                 android:text="야간"
                 android:textColor="?attr/colorPrimary"
                 android:textSize="12sp" />
@@ -416,9 +440,15 @@
                 app:tint="?attr/colorPrimary" />
 
             <TextView
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
+                android:gravity="center"
+                android:maxLines="1"
+                android:ellipsize="end"
+                app:autoSizeTextType="uniform"
+                app:autoSizeMinTextSize="8sp"
+                app:autoSizeMaxTextSize="12sp"
                 android:text="북마크"
                 android:textColor="?attr/colorPrimary"
                 android:textSize="12sp" />
@@ -442,9 +472,15 @@
                 app:tint="@color/gray" />
 
             <TextView
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
+                android:gravity="center"
+                android:maxLines="1"
+                android:ellipsize="end"
+                app:autoSizeTextType="uniform"
+                app:autoSizeMinTextSize="8sp"
+                app:autoSizeMaxTextSize="12sp"
                 android:text="읽어주기"
                 android:textColor="@color/gray"
                 android:textSize="12sp" />
@@ -469,9 +505,15 @@
                 app:tint="?attr/colorPrimary" />
 
             <TextView
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
+                android:gravity="center"
+                android:maxLines="1"
+                android:ellipsize="end"
+                app:autoSizeTextType="uniform"
+                app:autoSizeMinTextSize="8sp"
+                app:autoSizeMaxTextSize="12sp"
                 android:text="AI 선명"
                 android:textColor="?attr/colorPrimary"
                 android:textSize="12sp" />

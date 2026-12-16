@@ -107,6 +107,10 @@ class ViewerActivity : AppCompatActivity(), PdfDocumentView.Listener, TtsReader.
         zoomPill.animate().alpha(0f).setDuration(250).start()
     }
 
+    override fun attachBaseContext(newBase: android.content.Context) {
+        super.attachBaseContext(Ui.wrapFontScale(newBase))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         Ui.applyTheme(this)
         super.onCreate(savedInstanceState)
