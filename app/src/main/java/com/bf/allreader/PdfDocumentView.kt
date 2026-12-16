@@ -493,12 +493,12 @@ class PdfDocumentView @JvmOverloads constructor(
         clampScroll()
     }
 
-    /** 슬라이드 모드에서 r번째 줄을 좌우로 넘길 때의 세로 위치 목록(화면 높이 95% 전진 = 5% 중복으로 줄 잘림 방지) */
+    /** 슬라이드 모드에서 r번째 줄을 좌우로 넘길 때의 세로 위치 목록(화면 높이 98% 전진 = 2% 중복으로 줄 잘림 방지) */
     private fun slideStops(r: Int): List<Double> {
         if (r !in rowTop.indices || r !in rowH.indices || height <= 0) return listOf(0.0)
         val top = rowTop[r]
         val h = height.toDouble()
-        val step = h * 0.95
+        val step = h * 0.98
         val maxOff = max(0.0, rowH[r].toDouble() - h)
         if (maxOff <= 12.0) return listOf(top)
         val out = ArrayList<Double>()
@@ -508,7 +508,7 @@ class PdfDocumentView @JvmOverloads constructor(
             val remain = maxOff - off
             if (remain <= 12.0) break
             if (remain <= step) {
-                if (remain > h * 0.08) out.add(top + maxOff)
+                if (remain > h * 0.05) out.add(top + maxOff)
                 break
             }
             off += step
