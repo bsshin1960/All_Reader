@@ -1104,7 +1104,8 @@ class PdfDocumentView @JvmOverloads constructor(
             } catch (e: OutOfMemoryError) {
                 err = "메모리가 부족해 AI 처리를 못 했습니다"
             } catch (t: Throwable) {
-                err = "AI 처리 중 문제가 생겼습니다"
+                android.util.Log.e("PdfDocumentView", "AI upscale failed", t)
+                err = "AI 처리 중 문제가 생겼습니다 (${t.javaClass.simpleName})"
             }
             val res = out
             mainHandler.post {

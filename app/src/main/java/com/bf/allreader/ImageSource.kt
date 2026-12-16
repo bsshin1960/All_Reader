@@ -36,6 +36,7 @@ class ImageSource private constructor(
     val height: Int = if (rot == 90 || rot == 270) rawW else rawH
 
     private val lock = Any()
+    @Volatile private var closed = false
     private val paint = Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG)
 
     companion object {
@@ -78,6 +79,7 @@ class ImageSource private constructor(
 
     fun recycle() {
         synchronized(lock) {
+            closed = true
             try {
                 decoder?.recycle()
             } catch (e: Exception) {
@@ -91,6 +93,7 @@ class ImageSource private constructor(
      * 보이는 방향 좌표의 영역(x0,y0)-(x1,y1)을 sample 배 줄여 읽는다(보이는 방향으로 돌려서 돌려줌).
      */
     fun decodeRegion(x0: Int, y0: Int, x1: Int, y1: Int, sample: Int): Bitmap? = synchronized(lock) {
+        if (closed) return null
         val ax0 = x0.coerceIn(0, width); val ax1 = x1.coerceIn(0, width)
         val ay0 = y0.coerceIn(0, height); val ay1 = y1.coerceIn(0, height)
         if (ax1 <= ax0 || ay1 <= ay0) return null
@@ -101,13 +104,20 @@ class ImageSource private constructor(
             270 -> Rect(rawW - ay1, ax0, rawW - ay0, ax1)
             else -> Rect(ax0, ay0, ax1, ay1)
         }
+        raw.left = raw.left.coerceIn(0, rawW)
+        raw.right = raw.right.coerceIn(0, rawW)
+        raw.top = raw.top.coerceIn(0, rawH)
+        raw.bottom = raw.bottom.coerceIn(0, rawH)
+        if (raw.width() <= 0 || raw.height() <= 0) return null
         val part: Bitmap = if (decoder != null) {
+            if (decoder.isRecycled) return null
             val o = BitmapFactory.Options()
             o.inSampleSize = max(1, sample)
             o.inPreferredConfig = Bitmap.Config.ARGB_8888
             decoder.decodeRegion(raw, o) ?: return null
         } else {
             val f = full ?: return null
+            if (f.isRecycled) return null
             Bitmap.createBitmap(f, raw.left, raw.top, raw.width(), raw.height())
         }
         if (rot == 0) return part
