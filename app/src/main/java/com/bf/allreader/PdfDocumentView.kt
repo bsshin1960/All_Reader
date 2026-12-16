@@ -493,17 +493,25 @@ class PdfDocumentView @JvmOverloads constructor(
         clampScroll()
     }
 
-    /** 슬라이드 모드에서 r번째 줄을 좌우로 넘길 때의 세로 위치 목록(세로로 긴 페이지는 약 1/3 구간씩 분할) */
+    /** 슬라이드 모드에서 r번째 줄을 좌우로 넘길 때의 세로 위치 목록(화면 높이 100% 전진, 중복 최소화) */
     private fun slideStops(r: Int): List<Double> {
         if (r !in rowTop.indices || r !in rowH.indices || height <= 0) return listOf(0.0)
         val top = rowTop[r]
-        val maxOff = max(0.0, rowH[r].toDouble() - height.toDouble())
+        val h = height.toDouble()
+        val maxOff = max(0.0, rowH[r].toDouble() - h)
         if (maxOff <= 12.0) return listOf(top)
-        // 한 번 넘길 때 약 88% 전진(12% 겹침으로 글자 잘림 방지), A4 세로 가로화면 기준 약 3구간(상·중·하)
-        val steps = max(2, ceil(maxOff / (height * 0.88)).toInt())
-        val out = ArrayList<Double>(steps + 1)
-        for (k in 0..steps) {
-            out.add(top + maxOff * k / steps)
+        val out = ArrayList<Double>()
+        var off = 0.0
+        while (true) {
+            out.add(top + off)
+            val remain = maxOff - off
+            if (remain <= 12.0) break
+            // 다음 화면 높이(100%)만큼 중복 없이 정확히 전진; 마지막 잔여가 화면의 15% 이하이면 끝으로 흡수
+            if (remain <= h) {
+                if (remain > h * 0.12) out.add(top + maxOff)
+                break
+            }
+            off += h
         }
         return out
     }
