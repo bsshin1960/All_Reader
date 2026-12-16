@@ -733,7 +733,6 @@ class ViewerActivity : AppCompatActivity(), PdfDocumentView.Listener, TtsReader.
 
     private fun openTextMode() {
         if (pageTotal == 0) return
-        if (pdfView.isImage) { Ui.toast(this, "그림에는 글자 모드가 없습니다."); return }
         val box = findViewById<View>(R.id.textModeBox)
         box.visibility = View.VISIBLE
         val night = pdfView.night
@@ -754,7 +753,7 @@ class ViewerActivity : AppCompatActivity(), PdfDocumentView.Listener, TtsReader.
         tmPageNo = p.coerceIn(0, max(0, pageTotal - 1))
         val tv = findViewById<TextView>(R.id.tmText)
         findViewById<TextView>(R.id.tmPage).text = "${tmPageNo + 1} / $pageTotal 쪽"
-        tv.text = "글을 읽어 오는 중…"
+        tv.text = if (pdfView.isImage) "이미지 글자 인식 중(OCR)…" else "글을 읽어 오는 중…"
         val want = tmPageNo
         pageTextOf(want) { t ->
             if (want != tmPageNo || isDestroyed) return@pageTextOf
@@ -793,7 +792,6 @@ class ViewerActivity : AppCompatActivity(), PdfDocumentView.Listener, TtsReader.
 
     private fun toggleTts() {
         if (pageTotal == 0) return
-        if (pdfView.isImage) { Ui.toast(this, "그림에는 읽을 글자가 없습니다."); return }
         val r = tts
         if (r != null && findViewById<View>(R.id.ttsBar).visibility == View.VISIBLE) { stopTts(); return }
         val reader = r ?: TtsReader(this, { p, done -> pageTextOf(p, done) }, { pageTotal }, this).also { tts = it }
