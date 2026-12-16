@@ -588,8 +588,9 @@ class ViewerActivity : AppCompatActivity(), PdfDocumentView.Listener, TtsReader.
     // ---------- 글자 복사 ----------
 
     private fun copyPage(page: Int) {
-        Ui.toast(this, "${page + 1}쪽 글자를 불러오는 중...")
-        pageTextOf(page) { showCopyDialog(page, it) }
+        val visibleOnly = pdfView.isZoomedForOcr && page == pdfView.currentPage
+        Ui.toast(this, if (visibleOnly) "화면에 보이는 영역 글자 인식 중(OCR)..." else "${page + 1}쪽 글자를 불러오는 중...")
+        pageTextOf(page, preferVisible = visibleOnly) { showCopyDialog(page, it) }
     }
 
     private fun showCopyDialog(page: Int, text: String?) {
@@ -671,8 +672,24 @@ class ViewerActivity : AppCompatActivity(), PdfDocumentView.Listener, TtsReader.
 
     // ---------- v1.7 글자 모드·큰 글씨 / 읽어 주기 / 형광펜·펜·메모 ----------
 
-    /** 쪽 글 가져오기: 문서 글자 → 변환 저장 글자 → 없으면 온디바이스 OCR 자동 인식 */
-    private fun pageTextOf(page: Int, done: (String?) -> Unit) {
+    /** 쪽 글 가져오기: 확대 시 화면 영역 OCR 우선, 기본 화면은 문서 글자 → 변환 글자 → 전체 OCR */
+    private fun pageTextOf(page: Int, preferVisible: Boolean = false, done: (String?) -> Unit) {
+        if (preferVisible && pdfView.isZoomedForOcr && page == pdfView.currentPage) {
+            if (findViewById<View>(R.id.ttsBar).visibility == View.VISIBLE) {
+                findViewById<TextView>(R.id.ttsInfo).text = "화면 영역 글자 인식 중(OCR)..."
+            }
+            pdfView.renderVisibleForOcr(page) { bmp ->
+                if (bmp == null || isDestroyed) {
+                    done(null)
+                    return@renderVisibleForOcr
+                }
+                OcrEngine.recognize(bmp) { ocrText ->
+                    if (isDestroyed) return@recognize
+                    done(ocrText)
+                }
+            }
+            return
+        }
         pdfView.extractText(page) { t ->
             if (!t.isNullOrBlank()) { done(t); return@extractText }
             val texts = pageTexts ?: try {
@@ -740,7 +757,7 @@ class ViewerActivity : AppCompatActivity(), PdfDocumentView.Listener, TtsReader.
         findViewById<TextView>(R.id.tmText).setTextColor(if (night) 0xFFE0E0E0.toInt() else getColor(R.color.text_main))
         findViewById<TextView>(R.id.tmText).textSize = Prefs.textSize(this)
         tintButton(R.id.btnText, true)
-        showTextPage(pdfView.currentPage)
+        showTextPage(pdfView.currentPage, preferVisible = pdfView.isZoomedForOcr)
     }
 
     private fun closeTextMode() {
@@ -749,15 +766,20 @@ class ViewerActivity : AppCompatActivity(), PdfDocumentView.Listener, TtsReader.
         if (tmPageNo != pdfView.currentPage) pdfView.goToPage(tmPageNo)
     }
 
-    private fun showTextPage(p: Int) {
+    private fun showTextPage(p: Int, preferVisible: Boolean = false) {
         tmPageNo = p.coerceIn(0, max(0, pageTotal - 1))
         val tv = findViewById<TextView>(R.id.tmText)
-        findViewById<TextView>(R.id.tmPage).text = "${tmPageNo + 1} / $pageTotal 쪽"
-        tv.text = if (pdfView.isImage) "이미지 글자 인식 중(OCR)…" else "글을 읽어 오는 중…"
+        val visibleOnly = preferVisible && pdfView.isZoomedForOcr && tmPageNo == pdfView.currentPage
+        findViewById<TextView>(R.id.tmPage).text = if (visibleOnly) "${tmPageNo + 1} / $pageTotal 쪽 (화면 영역)" else "${tmPageNo + 1} / $pageTotal 쪽"
+        tv.text = when {
+            visibleOnly -> "화면 영역 글자 인식 중(OCR)…"
+            pdfView.isImage -> "이미지 글자 인식 중(OCR)…"
+            else -> "글을 읽어 오는 중…"
+        }
         val want = tmPageNo
-        pageTextOf(want) { t ->
+        pageTextOf(want, preferVisible = visibleOnly) { t ->
             if (want != tmPageNo || isDestroyed) return@pageTextOf
-            tv.text = if (t.isNullOrBlank()) "이 쪽에는 읽을 수 있는 글자가 없습니다.\n(그림이나 스캔한 쪽일 수 있습니다.)"
+            tv.text = if (t.isNullOrBlank()) "이 영역에는 읽을 수 있는 글자가 없습니다."
             else tidy(t)
             findViewById<ScrollView>(R.id.tmScroll).scrollTo(0, 0)
         }
@@ -789,16 +811,32 @@ class ViewerActivity : AppCompatActivity(), PdfDocumentView.Listener, TtsReader.
     // ---- 읽어 주기 ----
 
     private var tts: TtsReader? = null
+    private var ttsVisibleOnly = false
+    private var ttsVisiblePage = -1
 
     private fun toggleTts() {
         if (pageTotal == 0) return
         val r = tts
         if (r != null && findViewById<View>(R.id.ttsBar).visibility == View.VISIBLE) { stopTts(); return }
-        val reader = r ?: TtsReader(this, { p, done -> pageTextOf(p, done) }, { pageTotal }, this).also { tts = it }
+        val inTextMode = findViewById<View>(R.id.textModeBox).visibility == View.VISIBLE
+        val from = if (inTextMode) tmPageNo else pdfView.currentPage
+        ttsVisibleOnly = !inTextMode && pdfView.isZoomedForOcr
+        ttsVisiblePage = from
+        val reader = r ?: TtsReader(
+            this,
+            { p, done ->
+                if (ttsVisibleOnly && p != ttsVisiblePage) {
+                    done(null)
+                } else {
+                    pageTextOf(p, preferVisible = ttsVisibleOnly && p == ttsVisiblePage, done = done)
+                }
+            },
+            { if (ttsVisibleOnly) ttsVisiblePage + 1 else pageTotal },
+            this
+        ).also { tts = it }
         reader.speed = Prefs.ttsSpeed(this)
         findViewById<View>(R.id.ttsBar).visibility = View.VISIBLE
         tintButton(R.id.btnTts, true)
-        val from = if (findViewById<View>(R.id.textModeBox).visibility == View.VISIBLE) tmPageNo else pdfView.currentPage
         reader.start(from)
     }
 

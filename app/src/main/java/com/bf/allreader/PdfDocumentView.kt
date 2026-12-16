@@ -983,6 +983,52 @@ class PdfDocumentView @JvmOverloads constructor(
         }
     }
 
+    /** 확대 상태 여부 (보이는 화면만 OCR 인식할지 자동 판단용) */
+    val isZoomedForOcr: Boolean
+        get() = zoom > 1.15f
+
+    /** 현재 화면에 보이는 영역만 고해상도 비트맵으로 렌더링 (확대 시 부분 OCR용) */
+    fun renderVisibleForOcr(page: Int, maxDim: Int = 1600, done: (Bitmap?) -> Unit) {
+        val eng = engine ?: return done(null)
+        if (released || page !in 0 until eng.pageCount || baseTop.size <= page || width <= 0 || height <= 0) {
+            return renderForOcr(page, maxDim, done)
+        }
+        val pw = baseW[page] * zoom
+        val ph = baseH[page] * zoom
+        val left = (offX() - sx + baseX[page] * zoom).toFloat()
+        val top = (baseTop[page] * zoom + offY() - sy).toFloat()
+        val visL = max(0f, left)
+        val visT = max(0f, top)
+        val visR = min(width.toFloat(), left + pw)
+        val visB = min(height.toFloat(), top + ph)
+        val visW = visR - visL
+        val visH = visB - visT
+        if (visW < 16f || visH < 16f) {
+            return renderForOcr(page, maxDim, done)
+        }
+        val mul = min(1.5f, maxDim.toFloat() / max(visW, visH))
+        val bmpW = max(1, (visW * mul).roundToInt())
+        val bmpH = max(1, (visH * mul).roundToInt())
+        val renderScale = (pw / max(1f, pageW[page])) * mul
+        val ox = (visL - left) * mul
+        val oy = (visT - top) * mul
+
+        executor.execute {
+            var b: Bitmap? = null
+            try {
+                if (!released && page in 0 until eng.pageCount) {
+                    b = Bitmap.createBitmap(bmpW, bmpH, Bitmap.Config.ARGB_8888)
+                    b.eraseColor(Color.WHITE)
+                    eng.render(page, b, renderScale, ox, oy)
+                }
+            } catch (t: Throwable) {
+                b = null
+            }
+            val r = b
+            mainHandler.post { if (!released) done(r) else r?.recycle() }
+        }
+    }
+
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         val n = baseTop.size
