@@ -1,0 +1,8 @@
+All Reader
+Copyright (c) 2026 Shinbosung. All Rights Reserved.
+
+이 앱은 다음 공개 소프트웨어를 Apache License 2.0 에 따라 사용합니다.
+- TensorFlow Lite (Copyright The TensorFlow Authors)
+- ESRGAN 초해상도 모델 esrgan-tf2 (captain-pool, TensorFlow Hub) 의 TFLite 변환본
+  출처: https://tfhub.dev/captain-pool/esrgan-tf2/1
+Apache License 2.0 전문: https://www.apache.org/licenses/LICENSE-2.0

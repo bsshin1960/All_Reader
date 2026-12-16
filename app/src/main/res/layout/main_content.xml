@@ -1,0 +1,476 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/mainContent"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/page_bg2">
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/list"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipToPadding="false"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
+        android:paddingTop="6dp"
+        android:paddingBottom="12dp" />
+
+    <TextView
+        android:id="@+id/empty"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:gravity="center"
+        android:padding="24dp"
+        android:textColor="@color/text_sub"
+        android:textSize="16sp"
+        android:visibility="gone" />
+
+    <ProgressBar
+        android:id="@+id/progress"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_gravity="center"
+        android:visibility="gone" />
+
+    <LinearLayout
+        android:id="@+id/permBox"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/surface"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="28dp"
+        android:visibility="gone">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:text="휴대폰 안의 문서 목록을 보려면\n'모든 파일 접근' 권한이 필요합니다."
+            android:textColor="@color/text_main"
+            android:textSize="17sp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/permButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="허용하러 가기"
+            android:textSize="16sp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/pickButton"
+            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="파일 선택해서 열기"
+            android:textSize="16sp" />
+    </LinearLayout>
+
+    <ScrollView
+        android:id="@+id/settingsPanel"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/page_bg2"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="12dp"
+            android:paddingTop="0dp"
+            android:paddingEnd="12dp"
+            android:paddingBottom="16dp">
+
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginStart="4dp" android:layout_marginTop="12dp" android:layout_marginBottom="5dp"
+                android:text="화면" android:textColor="?attr/colorPrimary" android:textSize="13sp" android:textStyle="bold" />
+
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:background="@drawable/settings_card" android:orientation="vertical">
+                <LinearLayout android:id="@+id/rowTheme" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:background="?attr/selectableItemBackground" android:gravity="center_vertical" android:minHeight="50dp" android:orientation="horizontal"
+                    android:paddingStart="12dp" android:paddingTop="5dp" android:paddingBottom="5dp" android:paddingEnd="14dp">
+                    <TextView android:layout_width="30dp" android:layout_height="30dp"
+                        android:background="@drawable/icon_circle" android:gravity="center"
+                        android:text="🌗" android:textSize="14sp" />
+
+                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp" android:layout_weight="1" android:orientation="vertical">
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:text="화면 테마" android:textColor="@color/ink" android:textSize="15sp" />
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:text="라이트 · 다크 · 휴대폰 설정" android:textColor="@color/text_sub" android:textSize="12sp" />
+                    </LinearLayout>
+                    <TextView android:id="@+id/valTheme" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp" android:textColor="?attr/colorPrimary" android:textSize="13sp" android:textStyle="bold" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp" android:text="›" android:textColor="@color/gray" android:textSize="22sp" />
+                </LinearLayout>
+                <View android:layout_width="match_parent" android:layout_height="1dp"
+                    android:layout_marginStart="54dp" android:background="@color/card_line" />
+                <LinearLayout android:id="@+id/rowAccent" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:background="?attr/selectableItemBackground" android:gravity="center_vertical" android:minHeight="50dp" android:orientation="horizontal"
+                    android:paddingStart="12dp" android:paddingTop="5dp" android:paddingBottom="5dp" android:paddingEnd="14dp">
+                    <TextView android:layout_width="30dp" android:layout_height="30dp"
+                        android:background="@drawable/icon_circle" android:gravity="center"
+                        android:text="🎨" android:textSize="14sp" />
+
+                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp" android:layout_weight="1" android:orientation="vertical">
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:text="강조 색" android:textColor="@color/ink" android:textSize="15sp" />
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:text="위 막대·단추 색" android:textColor="@color/text_sub" android:textSize="12sp" />
+                    </LinearLayout>
+                    <TextView android:id="@+id/valAccent" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp" android:textColor="?attr/colorPrimary" android:textSize="13sp" android:textStyle="bold" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp" android:text="›" android:textColor="@color/gray" android:textSize="22sp" />
+                </LinearLayout>
+                <View android:layout_width="match_parent" android:layout_height="1dp"
+                    android:layout_marginStart="54dp" android:background="@color/card_line" />
+                <LinearLayout android:id="@+id/rowSort" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:background="?attr/selectableItemBackground" android:gravity="center_vertical" android:minHeight="50dp" android:orientation="horizontal"
+                    android:paddingStart="12dp" android:paddingTop="5dp" android:paddingBottom="5dp" android:paddingEnd="14dp">
+                    <TextView android:layout_width="30dp" android:layout_height="30dp"
+                        android:background="@drawable/icon_circle" android:gravity="center"
+                        android:text="↕" android:textSize="14sp" />
+
+                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp" android:layout_weight="1" android:orientation="vertical">
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:text="목록 정렬" android:textColor="@color/ink" android:textSize="15sp" />
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:text="파일 목록 순서" android:textColor="@color/text_sub" android:textSize="12sp" />
+                    </LinearLayout>
+                    <TextView android:id="@+id/valSort" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp" android:textColor="?attr/colorPrimary" android:textSize="13sp" android:textStyle="bold" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp" android:text="›" android:textColor="@color/gray" android:textSize="22sp" />
+                </LinearLayout>
+                <View android:layout_width="match_parent" android:layout_height="1dp"
+                    android:layout_marginStart="54dp" android:background="@color/card_line" />
+                <LinearLayout android:id="@+id/rowStart" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:background="?attr/selectableItemBackground" android:gravity="center_vertical" android:minHeight="50dp" android:orientation="horizontal"
+                    android:paddingStart="12dp" android:paddingTop="5dp" android:paddingBottom="5dp" android:paddingEnd="14dp">
+                    <TextView android:layout_width="30dp" android:layout_height="30dp"
+                        android:background="@drawable/icon_circle" android:gravity="center"
+                        android:text="🏠" android:textSize="14sp" />
+
+                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp" android:layout_weight="1" android:orientation="vertical">
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:text="시작 화면" android:textColor="@color/ink" android:textSize="15sp" />
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:text="앱을 열면 처음 보일 화면" android:textColor="@color/text_sub" android:textSize="12sp" />
+                    </LinearLayout>
+                    <TextView android:id="@+id/valStart" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp" android:textColor="?attr/colorPrimary" android:textSize="13sp" android:textStyle="bold" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp" android:text="›" android:textColor="@color/gray" android:textSize="22sp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginStart="4dp" android:layout_marginTop="12dp" android:layout_marginBottom="5dp"
+                android:text="문서 보기" android:textColor="?attr/colorPrimary" android:textSize="13sp" android:textStyle="bold" />
+
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:background="@drawable/settings_card" android:orientation="vertical">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:gravity="center_vertical" android:minHeight="50dp" android:orientation="horizontal"
+                    android:paddingStart="12dp" android:paddingTop="5dp" android:paddingBottom="5dp" android:paddingEnd="6dp">
+                    <TextView android:layout_width="30dp" android:layout_height="30dp"
+                        android:background="@drawable/icon_circle" android:gravity="center"
+                        android:text="🌙" android:textSize="14sp" />
+
+                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp" android:layout_weight="1" android:orientation="vertical">
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:text="문서 야간 모드" android:textColor="@color/ink" android:textSize="15sp" />
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:text="문서 쪽을 어둡게 (문서를 열면 적용)" android:textColor="@color/text_sub" android:textSize="12sp" />
+                    </LinearLayout>
+                    <com.google.android.material.switchmaterial.SwitchMaterial android:id="@+id/swNight"
+                        android:layout_width="wrap_content" android:layout_height="wrap_content" />
+                </LinearLayout>
+                <View android:layout_width="match_parent" android:layout_height="1dp"
+                    android:layout_marginStart="54dp" android:background="@color/card_line" />
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:gravity="center_vertical" android:minHeight="50dp" android:orientation="horizontal"
+                    android:paddingStart="12dp" android:paddingTop="5dp" android:paddingBottom="5dp" android:paddingEnd="6dp">
+                    <TextView android:layout_width="30dp" android:layout_height="30dp"
+                        android:background="@drawable/icon_circle" android:gravity="center"
+                        android:text="💡" android:textSize="14sp" />
+
+                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp" android:layout_weight="1" android:orientation="vertical">
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:text="화면 꺼짐 방지" android:textColor="@color/ink" android:textSize="15sp" />
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:text="문서를 보는 동안 화면을 켜 둠" android:textColor="@color/text_sub" android:textSize="12sp" />
+                    </LinearLayout>
+                    <com.google.android.material.switchmaterial.SwitchMaterial android:id="@+id/swKeepOn"
+                        android:layout_width="wrap_content" android:layout_height="wrap_content" />
+                </LinearLayout>
+                <View android:layout_width="match_parent" android:layout_height="1dp"
+                    android:layout_marginStart="54dp" android:background="@color/card_line" />
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:gravity="center_vertical" android:minHeight="50dp" android:orientation="horizontal"
+                    android:paddingStart="12dp" android:paddingTop="5dp" android:paddingBottom="5dp" android:paddingEnd="6dp">
+                    <TextView android:layout_width="30dp" android:layout_height="30dp"
+                        android:background="@drawable/icon_circle" android:gravity="center"
+                        android:text="📖" android:textSize="14sp" />
+
+                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp" android:layout_weight="1" android:orientation="vertical">
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:text="마지막 본 곳에서 열기" android:textColor="@color/ink" android:textSize="15sp" />
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:text="보던 쪽·배율로 다시 열기" android:textColor="@color/text_sub" android:textSize="12sp" />
+                    </LinearLayout>
+                    <com.google.android.material.switchmaterial.SwitchMaterial android:id="@+id/swResume"
+                        android:layout_width="wrap_content" android:layout_height="wrap_content" />
+                </LinearLayout>
+                <View android:layout_width="match_parent" android:layout_height="1dp"
+                    android:layout_marginStart="54dp" android:background="@color/card_line" />
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:gravity="center_vertical" android:minHeight="50dp" android:orientation="horizontal"
+                    android:paddingStart="12dp" android:paddingTop="5dp" android:paddingBottom="5dp" android:paddingEnd="6dp">
+                    <TextView android:layout_width="30dp" android:layout_height="30dp"
+                        android:background="@drawable/icon_circle" android:gravity="center"
+                        android:text="🔒" android:textSize="14sp" />
+
+                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp" android:layout_weight="1" android:orientation="vertical">
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:text="확대 고정으로 시작" android:textColor="@color/ink" android:textSize="15sp" />
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:text="두 손가락 확대·축소 막기" android:textColor="@color/text_sub" android:textSize="12sp" />
+                    </LinearLayout>
+                    <com.google.android.material.switchmaterial.SwitchMaterial android:id="@+id/swLock"
+                        android:layout_width="wrap_content" android:layout_height="wrap_content" />
+                </LinearLayout>
+                <View android:layout_width="match_parent" android:layout_height="1dp"
+                    android:layout_marginStart="54dp" android:background="@color/card_line" />
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:gravity="center_vertical" android:minHeight="50dp" android:orientation="horizontal"
+                    android:paddingStart="12dp" android:paddingTop="5dp" android:paddingBottom="5dp" android:paddingEnd="6dp">
+                    <TextView android:layout_width="30dp" android:layout_height="30dp"
+                        android:background="@drawable/icon_circle" android:gravity="center"
+                        android:text="✨" android:textSize="14sp" />
+                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp" android:layout_weight="1" android:orientation="vertical">
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:text="AI 선명하게 (그림)" android:textColor="@color/ink" android:textSize="15sp" />
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:text="크게 확대한 사진을 AI가 다시 그림 · 보통은 끔" android:textColor="@color/text_sub" android:textSize="12sp" />
+                    </LinearLayout>
+                    <com.google.android.material.switchmaterial.SwitchMaterial android:id="@+id/swAi"
+                        android:layout_width="wrap_content" android:layout_height="wrap_content" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginStart="4dp" android:layout_marginTop="12dp" android:layout_marginBottom="5dp"
+                android:text="파일 · 기록" android:textColor="?attr/colorPrimary" android:textSize="13sp" android:textStyle="bold" />
+
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:background="@drawable/settings_card" android:orientation="vertical">
+                <LinearLayout android:id="@+id/setPerm" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:background="?attr/selectableItemBackground" android:gravity="center_vertical" android:minHeight="50dp" android:orientation="horizontal"
+                    android:paddingStart="12dp" android:paddingTop="5dp" android:paddingBottom="5dp" android:paddingEnd="14dp">
+                    <TextView android:layout_width="30dp" android:layout_height="30dp"
+                        android:background="@drawable/icon_circle" android:gravity="center"
+                        android:text="📂" android:textSize="14sp" />
+
+                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp" android:layout_weight="1" android:orientation="vertical">
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:text="파일 접근 권한" android:textColor="@color/ink" android:textSize="15sp" />
+                    </LinearLayout>
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp" android:text="›" android:textColor="@color/gray" android:textSize="22sp" />
+                </LinearLayout>
+                <View android:layout_width="match_parent" android:layout_height="1dp"
+                    android:layout_marginStart="54dp" android:background="@color/card_line" />
+                <LinearLayout android:id="@+id/clearRecent" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:background="?attr/selectableItemBackground" android:gravity="center_vertical" android:minHeight="50dp" android:orientation="horizontal"
+                    android:paddingStart="12dp" android:paddingTop="5dp" android:paddingBottom="5dp" android:paddingEnd="14dp">
+                    <TextView android:layout_width="30dp" android:layout_height="30dp"
+                        android:background="@drawable/icon_circle" android:gravity="center"
+                        android:text="🕘" android:textSize="14sp" />
+
+                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp" android:layout_weight="1" android:orientation="vertical">
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:text="최근 기록 지우기" android:textColor="@color/ink" android:textSize="15sp" />
+                    </LinearLayout>
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp" android:text="›" android:textColor="@color/gray" android:textSize="22sp" />
+                </LinearLayout>
+                <View android:layout_width="match_parent" android:layout_height="1dp"
+                    android:layout_marginStart="54dp" android:background="@color/card_line" />
+                <LinearLayout android:id="@+id/clearMarks" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:background="?attr/selectableItemBackground" android:gravity="center_vertical" android:minHeight="50dp" android:orientation="horizontal"
+                    android:paddingStart="12dp" android:paddingTop="5dp" android:paddingBottom="5dp" android:paddingEnd="14dp">
+                    <TextView android:layout_width="30dp" android:layout_height="30dp"
+                        android:background="@drawable/icon_circle" android:gravity="center"
+                        android:text="🔖" android:textSize="14sp" />
+
+                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp" android:layout_weight="1" android:orientation="vertical">
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:text="북마크·위치 기록 지우기" android:textColor="@color/ink" android:textSize="15sp" />
+                    </LinearLayout>
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp" android:text="›" android:textColor="@color/gray" android:textSize="22sp" />
+                </LinearLayout>
+                <View android:layout_width="match_parent" android:layout_height="1dp"
+                    android:layout_marginStart="54dp" android:background="@color/card_line" />
+                <LinearLayout android:id="@+id/clearCache" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:background="?attr/selectableItemBackground" android:gravity="center_vertical" android:minHeight="50dp" android:orientation="horizontal"
+                    android:paddingStart="12dp" android:paddingTop="5dp" android:paddingBottom="5dp" android:paddingEnd="14dp">
+                    <TextView android:layout_width="30dp" android:layout_height="30dp"
+                        android:background="@drawable/icon_circle" android:gravity="center"
+                        android:text="🧹" android:textSize="14sp" />
+
+                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp" android:layout_weight="1" android:orientation="vertical">
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:text="임시 파일 지우기" android:textColor="@color/ink" android:textSize="15sp" />
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:text="변환해 둔 문서 사본" android:textColor="@color/text_sub" android:textSize="12sp" />
+                    </LinearLayout>
+                    <TextView android:id="@+id/valCache" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp" android:textColor="?attr/colorPrimary" android:textSize="13sp" android:textStyle="bold" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp" android:text="›" android:textColor="@color/gray" android:textSize="22sp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginStart="4dp" android:layout_marginTop="12dp" android:layout_marginBottom="5dp"
+                android:text="사용 방법" android:textColor="?attr/colorPrimary" android:textSize="13sp" android:textStyle="bold" />
+
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:background="@drawable/settings_card" android:orientation="vertical">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:gravity="center_vertical" android:minHeight="50dp" android:orientation="horizontal"
+                    android:paddingStart="12dp" android:paddingTop="5dp" android:paddingBottom="5dp" android:paddingEnd="14dp">
+                    <TextView android:layout_width="30dp" android:layout_height="30dp"
+                        android:background="@drawable/icon_circle" android:gravity="center"
+                        android:text="👆" android:textSize="14sp" />
+
+                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp" android:layout_weight="1" android:orientation="vertical">
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:text="두 번 누르기 · 길게 누르기" android:textColor="@color/ink" android:textSize="15sp" />
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:text="전체 화면 · 글자 복사" android:textColor="@color/text_sub" android:textSize="12sp" />
+                    </LinearLayout>
+                </LinearLayout>
+                <View android:layout_width="match_parent" android:layout_height="1dp"
+                    android:layout_marginStart="54dp" android:background="@color/card_line" />
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:gravity="center_vertical" android:minHeight="50dp" android:orientation="horizontal"
+                    android:paddingStart="12dp" android:paddingTop="5dp" android:paddingBottom="5dp" android:paddingEnd="14dp">
+                    <TextView android:layout_width="30dp" android:layout_height="30dp"
+                        android:background="@drawable/icon_circle" android:gravity="center"
+                        android:text="🤏" android:textSize="14sp" />
+
+                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp" android:layout_weight="1" android:orientation="vertical">
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:text="두 손가락 벌리기" android:textColor="@color/ink" android:textSize="15sp" />
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:text="확대·축소 25% ~ 5000%" android:textColor="@color/text_sub" android:textSize="12sp" />
+                    </LinearLayout>
+                </LinearLayout>
+                <View android:layout_width="match_parent" android:layout_height="1dp"
+                    android:layout_marginStart="54dp" android:background="@color/card_line" />
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:gravity="center_vertical" android:minHeight="50dp" android:orientation="horizontal"
+                    android:paddingStart="12dp" android:paddingTop="5dp" android:paddingBottom="5dp" android:paddingEnd="14dp">
+                    <TextView android:layout_width="30dp" android:layout_height="30dp"
+                        android:background="@drawable/icon_circle" android:gravity="center"
+                        android:text="🔍" android:textSize="14sp" />
+
+                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp" android:layout_weight="1" android:orientation="vertical">
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:text="돋보기" android:textColor="@color/ink" android:textSize="15sp" />
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:text="홈: 파일 이름 찾기 · 문서: 글자 찾기" android:textColor="@color/text_sub" android:textSize="12sp" />
+                    </LinearLayout>
+                </LinearLayout>
+                <View android:layout_width="match_parent" android:layout_height="1dp"
+                    android:layout_marginStart="54dp" android:background="@color/card_line" />
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:gravity="center_vertical" android:minHeight="50dp" android:orientation="horizontal"
+                    android:paddingStart="12dp" android:paddingTop="5dp" android:paddingBottom="5dp" android:paddingEnd="14dp">
+                    <TextView android:layout_width="30dp" android:layout_height="30dp"
+                        android:background="@drawable/icon_circle" android:gravity="center"
+                        android:text="⋮" android:textSize="14sp" />
+
+                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp" android:layout_weight="1" android:orientation="vertical">
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:text="문서 화면 메뉴" android:textColor="@color/ink" android:textSize="15sp" />
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:text="목차 · 쪽 모아 보기 · 펜·형광펜·메모 · 슬라이드 · 두 쪽 보기 · 북마크 · 인쇄" android:textColor="@color/text_sub" android:textSize="12sp" />
+                    </LinearLayout>
+                </LinearLayout>
+            </LinearLayout>
+
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginStart="4dp" android:layout_marginTop="12dp" android:layout_marginBottom="5dp"
+                android:text="업데이트 예정" android:textColor="?attr/colorPrimary" android:textSize="13sp" android:textStyle="bold" />
+
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:background="@drawable/settings_card" android:orientation="vertical">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:gravity="center_vertical" android:minHeight="50dp" android:orientation="horizontal"
+                    android:paddingStart="12dp" android:paddingTop="5dp" android:paddingBottom="5dp" android:paddingEnd="14dp">
+                    <TextView android:layout_width="30dp" android:layout_height="30dp"
+                        android:background="@drawable/icon_circle" android:gravity="center"
+                        android:text="🆕" android:textSize="14sp" />
+
+                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp" android:layout_weight="1" android:orientation="vertical">
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:text="다음 버전" android:textColor="@color/ink" android:textSize="15sp" />
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:text="한글·워드·PPT 모양 개선 · 표 테두리·글꼴 · 한글 글꼴(설정)" android:textColor="@color/text_sub" android:textSize="12sp" />
+                    </LinearLayout>
+                </LinearLayout>
+                <View android:layout_width="match_parent" android:layout_height="1dp"
+                    android:layout_marginStart="54dp" android:background="@color/card_line" />
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:gravity="center_vertical" android:minHeight="50dp" android:orientation="horizontal"
+                    android:paddingStart="12dp" android:paddingTop="5dp" android:paddingBottom="5dp" android:paddingEnd="14dp">
+                    <TextView android:layout_width="30dp" android:layout_height="30dp"
+                        android:background="@drawable/icon_circle" android:gravity="center"
+                        android:text="🆕" android:textSize="14sp" />
+
+                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp" android:layout_weight="1" android:orientation="vertical">
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:text="v1.8 검토" android:textColor="@color/ink" android:textSize="15sp" />
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:text="글자 인식(OCR) — 사진·스캔 문서의 글자 읽기" android:textColor="@color/text_sub" android:textSize="12sp" />
+                    </LinearLayout>
+                </LinearLayout>
+            </LinearLayout>
+
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="10dp" android:gravity="center" android:text="광고와 인터넷 사용이 없습니다\nCopyright © 2026 Shinbosung. All Rights Reserved."
+                android:textColor="@color/text_sub" android:textSize="11sp" />
+
+        </LinearLayout>
+    </ScrollView>
+</FrameLayout>

@@ -1,0 +1,25 @@
+# Gradle & Android build artifacts
+.gradle/
+build/
+app/build/
+local.properties
+build_log.txt
+
+# IDE & OS
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Compiled APK outputs
+release/
+*.apk
+*.aab
+
+# QA / capture scripts & test artifacts (not needed to build the app)
+qa/
+test_docs/
+capture.bat
+capture.ps1
+qa.bat
+qa.ps1

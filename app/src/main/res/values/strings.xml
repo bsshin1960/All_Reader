@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">All Reader</string>
+    <string name="widget_desc">최근에 연 문서 4개를 바로 엽니다</string>
+</resources>

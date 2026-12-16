@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item android:id="@+id/action_search" android:icon="@drawable/ic_search_white"
+        android:title="문서 안 찾기" app:showAsAction="always" />
+    <item android:id="@+id/action_toc" android:title="목차" app:showAsAction="never" />
+    <item android:id="@+id/action_annot" android:title="펜·형광펜·메모" app:showAsAction="never" />
+    <item android:id="@+id/action_thumbs" android:title="쪽 모아 보기" app:showAsAction="never" />
+    <item android:id="@+id/action_slide" android:title="슬라이드(한 장씩 넘기기)" android:checkable="true" app:showAsAction="never" />
+    <item android:id="@+id/action_spread" android:title="두 쪽 보기(가로 화면)" android:checkable="true" app:showAsAction="never" />
+    <item android:id="@+id/action_goto" android:title="쪽 이동" app:showAsAction="never" />
+    <item android:id="@+id/action_bookmarks" android:title="북마크 목록" app:showAsAction="never" />
+    <item android:id="@+id/action_rotate" android:title="화면 돌리기(가로·세로)" app:showAsAction="never" />
+    <item android:id="@+id/action_lock" android:title="확대 고정" android:checkable="true" app:showAsAction="never" />
+    <item android:id="@+id/action_print" android:title="인쇄 · PDF로 저장" app:showAsAction="never" />
+    <item android:id="@+id/action_share" android:title="공유" app:showAsAction="never" />
+    <item android:id="@+id/action_info" android:title="문서 정보" app:showAsAction="never" />
+</menu>

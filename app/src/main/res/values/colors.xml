@@ -1,0 +1,19 @@
+<resources>
+    <color name="navy">#FF2E7D32</color>
+    <color name="navy_dark">#FF1B5E20</color>
+    <color name="blue">#FF2E7DD7</color>
+    <color name="orange">#FFD98E04</color>
+    <color name="gray">#FFA7AEBB</color>
+    <color name="page_bg">#FFE9EDF2</color>
+    <color name="text_main">#FF1F2430</color>
+    <color name="text_sub">#FF6B7385</color>
+    <color name="line">#FFE3E8EF</color>
+    <color name="white">#FFFFFFFF</color>
+    <color name="page_bg2">#FFF3F5F9</color>
+    <color name="icon_bg">#FFEEF2F6</color>
+    <color name="ink">#FF2B2F38</color>
+    <color name="card_line">#FFECEEF2</color>
+    <color name="red_soft">#FFFDECEC</color>
+    <color name="surface">#FFFFFFFF</color>
+    <color name="viewer_bg">#FFE9EDF2</color>
+</resources>

@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/wRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_bg"
+    android:orientation="vertical"
+    android:padding="10dp">
+
+    <LinearLayout android:id="@+id/wHead" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:gravity="center_vertical" android:orientation="horizontal">
+        <ImageView android:layout_width="22dp" android:layout_height="22dp" android:src="@mipmap/ic_launcher" />
+        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+            android:layout_marginStart="6dp" android:text="All Reader · 최근 문서" android:textColor="#FF2E7D32"
+            android:textSize="14sp" android:textStyle="bold" />
+    </LinearLayout>
+
+    <TextView android:id="@+id/wEmpty" android:layout_width="match_parent" android:layout_height="0dp"
+        android:layout_weight="1" android:gravity="center" android:text="아직 연 문서가 없습니다.\n눌러서 All Reader를 엽니다."
+        android:textColor="#FF6B7385" android:textSize="13sp" android:visibility="gone" />
+
+    <LinearLayout android:id="@+id/wRow1" android:layout_width="match_parent" android:layout_height="0dp"
+        android:layout_weight="1" android:layout_marginTop="4dp" android:background="@drawable/widget_row"
+        android:gravity="center_vertical" android:orientation="horizontal" android:paddingStart="10dp" android:paddingEnd="10dp">
+        <TextView android:id="@+id/wBadge1" android:layout_width="40dp" android:layout_height="wrap_content"
+            android:gravity="center" android:textColor="#FFFFFFFF" android:textSize="11sp" android:textStyle="bold"
+            android:paddingTop="2dp" android:paddingBottom="2dp" />
+        <TextView android:id="@+id/wName1" android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1" android:layout_marginStart="8dp" android:ellipsize="end" android:maxLines="1"
+            android:textColor="#FF2B2F38" android:textSize="14sp" />
+    </LinearLayout>
+
+    <LinearLayout android:id="@+id/wRow2" android:layout_width="match_parent" android:layout_height="0dp"
+        android:layout_weight="1" android:layout_marginTop="4dp" android:background="@drawable/widget_row"
+        android:gravity="center_vertical" android:orientation="horizontal" android:paddingStart="10dp" android:paddingEnd="10dp">
+        <TextView android:id="@+id/wBadge2" android:layout_width="40dp" android:layout_height="wrap_content"
+            android:gravity="center" android:textColor="#FFFFFFFF" android:textSize="11sp" android:textStyle="bold"
+            android:paddingTop="2dp" android:paddingBottom="2dp" />
+        <TextView android:id="@+id/wName2" android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1" android:layout_marginStart="8dp" android:ellipsize="end" android:maxLines="1"
+            android:textColor="#FF2B2F38" android:textSize="14sp" />
+    </LinearLayout>
+
+    <LinearLayout android:id="@+id/wRow3" android:layout_width="match_parent" android:layout_height="0dp"
+        android:layout_weight="1" android:layout_marginTop="4dp" android:background="@drawable/widget_row"
+        android:gravity="center_vertical" android:orientation="horizontal" android:paddingStart="10dp" android:paddingEnd="10dp">
+        <TextView android:id="@+id/wBadge3" android:layout_width="40dp" android:layout_height="wrap_content"
+            android:gravity="center" android:textColor="#FFFFFFFF" android:textSize="11sp" android:textStyle="bold"
+            android:paddingTop="2dp" android:paddingBottom="2dp" />
+        <TextView android:id="@+id/wName3" android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1" android:layout_marginStart="8dp" android:ellipsize="end" android:maxLines="1"
+            android:textColor="#FF2B2F38" android:textSize="14sp" />
+    </LinearLayout>
+
+    <LinearLayout android:id="@+id/wRow4" android:layout_width="match_parent" android:layout_height="0dp"
+        android:layout_weight="1" android:layout_marginTop="4dp" android:background="@drawable/widget_row"
+        android:gravity="center_vertical" android:orientation="horizontal" android:paddingStart="10dp" android:paddingEnd="10dp">
+        <TextView android:id="@+id/wBadge4" android:layout_width="40dp" android:layout_height="wrap_content"
+            android:gravity="center" android:textColor="#FFFFFFFF" android:textSize="11sp" android:textStyle="bold"
+            android:paddingTop="2dp" android:paddingBottom="2dp" />
+        <TextView android:id="@+id/wName4" android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1" android:layout_marginStart="8dp" android:ellipsize="end" android:maxLines="1"
+            android:textColor="#FF2B2F38" android:textSize="14sp" />
+    </LinearLayout>
+</LinearLayout>
