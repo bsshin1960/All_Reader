@@ -366,6 +366,8 @@ class ViewerActivity : AppCompatActivity(), PdfDocumentView.Listener, TtsReader.
         super.onConfigurationChanged(newConfig)
         applyCompact()
         applySpread()
+        val land = newConfig.orientation == Configuration.ORIENTATION_LANDSCAPE
+        setFullScreen(land)
     }
 
     /**
@@ -1074,8 +1076,10 @@ class ViewerActivity : AppCompatActivity(), PdfDocumentView.Listener, TtsReader.
         tintButton(R.id.btnTts, false)
         if (docKey.isNotEmpty()) pdfView.annot = AnnotStore.load(this, docKey)
         toolbar.menu.findItem(R.id.action_slide)?.isChecked = pdfView.slideMode
+        val land = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+        if (land) setFullScreen(true)
         Ui.toast(
-            this, if (pdfView.slideMode) "슬라이드: 좌우로 밀거나 화면 양쪽 끝을 누르면 한 장씩 넘어갑니다."
+            this, if (pdfView.slideMode) "슬라이드: 좌우로 밀면 이어서 넘어갑니다."
             else "이어 보기로 바꿨습니다."
         )
     }
@@ -1225,6 +1229,9 @@ class ViewerActivity : AppCompatActivity(), PdfDocumentView.Listener, TtsReader.
         toolbar.menu.findItem(R.id.action_slide)?.isChecked = pdfView.slideMode
         toolbar.menu.findItem(R.id.action_spread)?.isChecked = Prefs.spread(this)
         setupSheetTabs()
+        if (resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) {
+            setFullScreen(true)
+        }
         for (id in intArrayOf(R.id.action_toc, R.id.action_thumbs, R.id.action_slide, R.id.action_spread))
             toolbar.menu.findItem(id)?.isVisible = !pdfView.isImage
         loadingBox.visibility = View.GONE
