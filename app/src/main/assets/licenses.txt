@@ -1,5 +1,5 @@
 All Reader (com.bf.allreader)
-Copyright (c) 2026 BF Engineering (Shin Bosung). All Rights Reserved.
+Copyright (c) 2026 BF Technology (Shin Bosung). All Rights Reserved.
 Contact: bftechworks@gmail.com
 
 본 앱은 아래의 오픈소스 소프트웨어 및 모델을 각 라이선스 조건(Apache License 2.0 / BSD-3-Clause)에 따라 사용합니다.
