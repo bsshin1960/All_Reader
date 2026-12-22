@@ -111,10 +111,7 @@ class MediaPlayerActivity : AppCompatActivity() {
 
         if (isAudio) {
             audioOverlay.visibility = View.VISIBLE
-            findViewById<TextView>(R.id.audioBadge).text =
-                displayName.substringAfterLast('.', "AUD").uppercase().take(4)
             findViewById<TextView>(R.id.audioTitle).text = displayName
-            findViewById<TextView>(R.id.audioSub).visibility = View.GONE
         }
 
         // 컨트롤러는 더블 탭으로만 열고 닫음
@@ -252,6 +249,10 @@ class MediaPlayerActivity : AppCompatActivity() {
         val v = if (show) View.VISIBLE else View.GONE
         topBar.visibility = v
         bottomBar.visibility = v
+        if (isAudio) {
+            audioOverlay.visibility =
+                if (!show && errorBox.visibility != View.VISIBLE) View.VISIBLE else View.GONE
+        }
         if (show) {
             playerView.showController()
         } else {

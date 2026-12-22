@@ -56,48 +56,34 @@
             android:textSize="14sp"
             android:visibility="gone" />
 
-        <!-- 오디오 전용 중앙 카드 -->
+        <!-- 오디오 전용 하단 중앙 제목 -->
         <LinearLayout
             android:id="@+id/audioOverlay"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:layout_marginBottom="48dp"
+            android:layout_gravity="bottom|center_horizontal"
             android:gravity="center"
             android:orientation="vertical"
-            android:padding="24dp"
+            android:paddingStart="20dp"
+            android:paddingTop="12dp"
+            android:paddingEnd="20dp"
+            android:paddingBottom="24dp"
             android:visibility="gone">
-
-            <TextView
-                android:id="@+id/audioBadge"
-                android:layout_width="96dp"
-                android:layout_height="96dp"
-                android:background="@drawable/pill_bg"
-                android:gravity="center"
-                android:text="AUDIO"
-                android:textColor="@android:color/white"
-                android:textSize="22sp"
-                android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/audioTitle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
                 android:ellipsize="end"
                 android:gravity="center"
                 android:maxLines="2"
+                android:shadowColor="#CC000000"
+                android:shadowDx="0"
+                android:shadowDy="2"
+                android:shadowRadius="6"
                 android:textColor="@android:color/white"
                 android:textSize="17sp"
                 android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/audioSub"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:textColor="#FFCBD5E1"
-                android:textSize="13sp" />
         </LinearLayout>
 
         <!-- 재생 오류 / 미지원 코덱 정중한 안내 -->
