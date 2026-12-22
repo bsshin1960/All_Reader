@@ -16,6 +16,12 @@ release/
 *.apk
 *.aab
 
+# Release signing keystore & credentials (NEVER commit!)
+keystore/
+keystore.properties
+*.jks
+*.keystore
+
 # QA / capture scripts & test artifacts (not needed to build the app)
 qa/
 test_docs/

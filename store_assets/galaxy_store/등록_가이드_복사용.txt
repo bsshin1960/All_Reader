@@ -1,0 +1,80 @@
+======================================================================
+  All Reader (com.bf.allreader) 삼성 갤럭시 스토어 등록 복사용 가이드
+======================================================================
+
+[1] 기본 정보 (App Information)
+- 앱 이름 (한국어): All Reader - 모든 문서·미디어 뷰어
+- 앱 이름 (영어): All Reader - All Document & Media Viewer
+- 패키지명: com.bf.allreader
+- 버전: 0.93 (versionCode: 17)
+- 카테고리: 생산성 (Productivity) 또는 도구 (Tools)
+- 가격: 무료 (Free)
+- 연령 등급: 전체 이용가 (4+ / Everyone)
+- 고객 지원 이메일: bsshin1960@gmail.com
+- 개인정보처리방침 URL (GitHub Pages 활성화 후):
+  https://bsshin1960.github.io/All_Reader/privacy.html
+  ※ GitHub 저장소 → Settings → Pages → Branch: main / Folder: /docs 저장 후 1~2분 뒤 접속 확인
+
+----------------------------------------------------------------------
+[2] 짧은 설명 (Short Description)
+----------------------------------------------------------------------
+[한국어]
+광고 없이 오프라인으로 PDF·Word·PPT·Excel·한글(HWP)·이미지·오디오·동영상을 한 번에 여는 초고속 통합 뷰어
+
+[English]
+Fast, ad-free offline viewer for PDF, Word, PPT, Excel, HWP, images, audio, and video with on-device OCR & TTS.
+
+----------------------------------------------------------------------
+[3] 상세 설명 (Description)
+----------------------------------------------------------------------
+[한국어]
+All Reader는 별도의 유료 오피스 앱이나 인터넷 연결 없이, 스마트폰 안의 모든 문서와 미디어를 빠르고 안전하게 열어볼 수 있는 통합 오프라인 뷰어입니다.
+
+■ 지원하는 파일 형식
+• 문서: PDF, Word(.doc/.docx), PowerPoint(.ppt/.pptx), Excel(.xls/.xlsx), 한글(.hwp/.hwpx), 텍스트(.txt)
+• 이미지: JPG, PNG, GIF, WEBP, BMP
+• 오디오: MP3, M4A, WAV, FLAC, OGG (통화 녹음 폴더 자동 제외로 깔끔한 목록)
+• 동영상: MP4, MKV, MOV, WEBM, AVI
+
+■ 주요 기능
+• 광고 없는 100% 오프라인 보안 열람 (초고속 디스크 캐시로 1초 이내 실행)
+• 온디바이스 한국어·영문 OCR: 사진·스캔 문서나 확대 화면의 글자를 인식해 텍스트 추출·복사·음성 낭독
+• 큰 글씨(글자 모드) 및 한국어 TTS 음성 읽어주기 (속도 조절 지원)
+• AI 선명하게(4배 초해상도): 흐릿한 문서·이미지를 오프라인 AI로 선명하게 보정
+• 가로 모드 자동 전체 화면 & A4 세로 문서 2% 중복 슬라이드 넘김
+• PDF 암호 해제, 목차·하이퍼링크 이동, 문서 내 검색, 형광펜·펜·메모 주석
+• 깔끔한 오디오·동영상 전체 화면 재생 (1회 터치 정지/재생, 2회 터치 조작 메뉴, 동영상 최대 1000% 상하 전체화면 확대)
+• 원하는 파일 형식만 선택 연결 (최초 실행 및 설정에서 9종 형식 개별 체크)
+• Google Drive 전용 탐색기 및 시스템 클라우드 열기 지원
+
+[English]
+All Reader is a fast, ad-free, offline-first integrated viewer for documents, images, audio, and video.
+
+• Supported formats: PDF, Word (DOC/DOCX), PowerPoint (PPT/PPTX), Excel (XLS/XLSX), HWP/HWPX, TXT, images, audio (MP3/M4A/WAV/FLAC/OGG), and video (MP4/MKV/MOV/WEBM/AVI).
+• On-device OCR & TTS: Extract and read aloud text from scanned PDFs and photos completely offline.
+• AI Super-Resolution: Sharpen blurry document images offline.
+• Fullscreen media playback with single-tap pause/play, double-tap controls, and up to 1000% pinch-to-zoom.
+• Choose which file types to associate with All Reader at any time.
+
+----------------------------------------------------------------------
+[4] 심사 참고사항 (Review Comment - 권한 설명, 그대로 복사 권장)
+----------------------------------------------------------------------
+[English + Korean]
+All Reader is an all-in-one local document and media viewer (PDF, Word, PPT, Excel, HWP/HWPX, TXT, images, audio, and video).
+MANAGE_EXTERNAL_STORAGE permission is essential for its core functionality: discovering, opening, searching, and managing local document and media files across device storage completely offline. No files or personal data are transmitted to external servers.
+
+(한글 요약: 본 앱은 기기 내 PDF·오피스·한글(HWP)·텍스트·이미지·오디오·동영상 파일을 통합 탐색·열람·관리하는 오프라인 전용 뷰어이며, 핵심 기능 수행을 위해 모든 파일 접근 권한(MANAGE_EXTERNAL_STORAGE)이 필수적입니다. 모든 문서는 기기 내부에서만 처리되며 외부 서버로 전송되지 않습니다.)
+
+----------------------------------------------------------------------
+[5] 업로드할 파일 위치 (PC 로컬)
+----------------------------------------------------------------------
+• Release APK: G:\Cowork\All_Reader\release\AllReader_v0.93_release.apk
+• 앱 아이콘 (512x512 PNG): G:\Cowork\All_Reader\store_assets\galaxy_store\icon_512x512.png
+• 커버 이미지 (1024x500 PNG): G:\Cowork\All_Reader\store_assets\galaxy_store\cover_1024x500.png
+• 스크린샷 (4장): G:\Cowork\All_Reader\store_assets\galaxy_store\screenshot_01~04.png
+
+※ [중요 보안 보관]
+  릴리스 서명 키스토어(G:\Cowork\All_Reader\keystore\allreader-release.jks)와
+  비밀번호 파일(G:\Cowork\All_Reader\keystore.properties)은 GitHub에 올라가지 않도록
+  차단되어 있습니다. 향후 앱 업데이트 시 반드시 필요하므로 USB/외장하드 등에 안전하게 백업해 두세요!
+======================================================================
