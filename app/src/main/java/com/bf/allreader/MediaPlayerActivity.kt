@@ -2,10 +2,12 @@ package com.bf.allreader
 
 import android.content.Context
 import android.content.Intent
-import android.content.res.Configuration
 import android.net.Uri
 import android.os.Bundle
 import android.provider.OpenableColumns
+import android.view.GestureDetector
+import android.view.MotionEvent
+import android.view.ScaleGestureDetector
 import android.view.View
 import android.view.WindowManager
 import android.widget.TextView
@@ -20,16 +22,23 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.PlayerView
 import com.google.android.material.appbar.MaterialToolbar
 import java.io.File
+import kotlin.math.max
+import kotlin.math.roundToInt
 
 /**
  * 경량 오디오(MP3·M4A·WAV·FLAC·OGG)·동영상(MP4·MKV·MOV·WEBM·AVI) 전용 재생기 (Media3 ExoPlayer).
- * 미지원 구형 코덱(예: 구형 AVI)이나 기기 사양 한계 시 정중한 사과 안내와 외부 앱 열기를 제공한다.
+ * - 기본 진입 시 오디오·동영상 모두 깔끔한 전체 화면으로 재생
+ * - 화면을 두 번 톡톡 치면(더블 탭) 재생/중지 버튼·진행 스크롤·상/하단 메뉴 토글
+ * - 동영상은 두 손가락 핀치 줌으로 최대 300%(3.0배) 확대 및 드래그 이동 지원
+ * - 미지원 구형 코덱이나 기기 사양 한계 시 정중한 사과 안내와 외부 앱 열기 제공
  */
 class MediaPlayerActivity : AppCompatActivity() {
 
     companion object {
         const val EXTRA_PATH = "path"
         private val SPEEDS = floatArrayOf(0.5f, 0.8f, 1.0f, 1.25f, 1.5f, 2.0f)
+        private const val MIN_VIDEO_ZOOM = 1.0f
+        private const val MAX_VIDEO_ZOOM = 3.0f
     }
 
     private var player: ExoPlayer? = null
@@ -39,6 +48,7 @@ class MediaPlayerActivity : AppCompatActivity() {
     private lateinit var toolbar: MaterialToolbar
     private lateinit var playerView: PlayerView
     private lateinit var audioOverlay: View
+    private lateinit var zoomPill: TextView
     private lateinit var errorBox: View
     private lateinit var errorMsg: TextView
     private lateinit var btnSpeed: TextView
@@ -50,6 +60,17 @@ class MediaPlayerActivity : AppCompatActivity() {
     private var isAudio: Boolean = false
     private var speedIndex: Int = 2 // 1.0x
     private var repeatOn: Boolean = false
+    private var controlsVisible: Boolean = false
+
+    // 비디오 확대(100% ~ 300%) 및 드래그 이동 상태
+    private var videoZoom: Float = 1.0f
+    private var panX: Float = 0f
+    private var panY: Float = 0f
+    private var lastTouchX: Float = 0f
+    private var lastTouchY: Float = 0f
+    private var draggingVideo: Boolean = false
+
+    private val hideZoomPill = Runnable { zoomPill.visibility = View.GONE }
 
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(Ui.wrapFontScale(newBase))
@@ -66,6 +87,7 @@ class MediaPlayerActivity : AppCompatActivity() {
         toolbar = findViewById(R.id.mediaToolbar)
         playerView = findViewById(R.id.playerView)
         audioOverlay = findViewById(R.id.audioOverlay)
+        zoomPill = findViewById(R.id.mediaZoomPill)
         errorBox = findViewById(R.id.mediaErrorBox)
         errorMsg = findViewById(R.id.mediaErrorMsg)
         btnSpeed = findViewById(R.id.btnMediaSpeed)
@@ -92,10 +114,15 @@ class MediaPlayerActivity : AppCompatActivity() {
             findViewById<TextView>(R.id.audioBadge).text =
                 displayName.substringAfterLast('.', "AUD").uppercase().take(4)
             findViewById<TextView>(R.id.audioTitle).text = displayName
-            findViewById<TextView>(R.id.audioSub).text = "오디오 재생 중"
-            playerView.controllerShowTimeoutMs = 0
-            playerView.controllerHideOnTouch = false
+            findViewById<TextView>(R.id.audioSub).text = "오디오 재생 중 · 화면을 두 번 톡톡 치면 조작 메뉴"
         }
+
+        // 컨트롤러는 더블 탭으로만 열고 닫음
+        playerView.controllerShowTimeoutMs = 0
+        playerView.controllerAutoShow = false
+        playerView.controllerHideOnTouch = false
+
+        setupTouchGestures()
 
         btnSpeed.setOnClickListener {
             speedIndex = (speedIndex + 1) % SPEEDS.size
@@ -118,14 +145,106 @@ class MediaPlayerActivity : AppCompatActivity() {
             DocShare.share(this, f, contentUri, displayName)
         }
 
-        // 최근 문서 기록
         val recentId = filePath ?: contentUri?.toString()
         if (!recentId.isNullOrEmpty()) {
             FileRepository(this).addRecent(recentId, displayName)
         }
 
         initPlayer()
-        applyOrientationUi(resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE)
+        // 기본은 오디오·동영상 모두 깔끔한 전체 화면(컨트롤 숨김)
+        setControlsVisible(false)
+    }
+
+    private fun setupTouchGestures() {
+        val gestureDetector = GestureDetector(this, object : GestureDetector.SimpleOnGestureListener() {
+            override fun onDoubleTap(e: MotionEvent): Boolean {
+                setControlsVisible(!controlsVisible)
+                return true
+            }
+        })
+
+        val scaleDetector = ScaleGestureDetector(this, object : ScaleGestureDetector.SimpleOnScaleGestureListener() {
+            override fun onScale(detector: ScaleGestureDetector): Boolean {
+                if (isAudio) return false
+                videoZoom = (videoZoom * detector.scaleFactor).coerceIn(MIN_VIDEO_ZOOM, MAX_VIDEO_ZOOM)
+                applyVideoZoomTransform()
+                showZoomBadge()
+                return true
+            }
+        })
+
+        playerView.setOnTouchListener { _, ev ->
+            if (!isAudio) scaleDetector.onTouchEvent(ev)
+            gestureDetector.onTouchEvent(ev)
+
+            if (!isAudio && !scaleDetector.isInProgress) {
+                when (ev.actionMasked) {
+                    MotionEvent.ACTION_DOWN -> {
+                        lastTouchX = ev.x
+                        lastTouchY = ev.y
+                        draggingVideo = videoZoom > 1.02f
+                    }
+                    MotionEvent.ACTION_MOVE -> {
+                        if (draggingVideo && videoZoom > 1.02f && ev.pointerCount == 1) {
+                            panX += ev.x - lastTouchX
+                            panY += ev.y - lastTouchY
+                            lastTouchX = ev.x
+                            lastTouchY = ev.y
+                            applyVideoZoomTransform()
+                        }
+                    }
+                    MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                        draggingVideo = false
+                    }
+                }
+            }
+            // 컨트롤이 열려 있으면 PlayerView 내부 탐색 바·버튼 터치도 그대로 통과
+            !controlsVisible
+        }
+    }
+
+    private fun applyVideoZoomTransform() {
+        val surface = playerView.videoSurfaceView ?: return
+        if (videoZoom <= 1.01f) {
+            videoZoom = 1.0f
+            panX = 0f
+            panY = 0f
+        } else {
+            val maxX = max(0f, surface.width * (videoZoom - 1f) / 2f)
+            val maxY = max(0f, surface.height * (videoZoom - 1f) / 2f)
+            panX = panX.coerceIn(-maxX, maxX)
+            panY = panY.coerceIn(-maxY, maxY)
+        }
+        surface.scaleX = videoZoom
+        surface.scaleY = videoZoom
+        surface.translationX = panX
+        surface.translationY = panY
+    }
+
+    private fun showZoomBadge() {
+        zoomPill.text = "${(videoZoom * 100f).roundToInt()}%"
+        zoomPill.visibility = View.VISIBLE
+        zoomPill.removeCallbacks(hideZoomPill)
+        zoomPill.postDelayed(hideZoomPill, 1200)
+    }
+
+    private fun setControlsVisible(show: Boolean) {
+        controlsVisible = show
+        val v = if (show) View.VISIBLE else View.GONE
+        topBar.visibility = v
+        bottomBar.visibility = v
+        if (show) {
+            playerView.showController()
+        } else {
+            playerView.hideController()
+        }
+        val c = WindowInsetsControllerCompat(window, root)
+        if (!show) {
+            c.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            c.hide(WindowInsetsCompat.Type.systemBars())
+        } else {
+            c.show(WindowInsetsCompat.Type.systemBars())
+        }
     }
 
     private fun resolveDisplayName(): String {
@@ -155,6 +274,7 @@ class MediaPlayerActivity : AppCompatActivity() {
             playerView.player = p
             p.addListener(object : Player.Listener {
                 override fun onPlayerError(error: PlaybackException) {
+                    setControlsVisible(true)
                     showFriendlyError(
                         "죄송합니다. 현재 기기에서 지원하지 않는 코덱이거나 파일 형식으로 재생할 수 없습니다.\n" +
                             "아래 버튼을 눌러 휴대폰의 외부 플레이어로 열어보실 수 있습니다."
@@ -164,7 +284,8 @@ class MediaPlayerActivity : AppCompatActivity() {
                 override fun onIsPlayingChanged(isPlaying: Boolean) {
                     if (isAudio) {
                         findViewById<TextView>(R.id.audioSub).text =
-                            if (isPlaying) "오디오 재생 중" else "일시 정지됨"
+                            if (isPlaying) "오디오 재생 중 · 화면을 두 번 톡톡 치면 조작 메뉴"
+                            else "일시 정지됨 · 화면을 두 번 톡톡 치면 조작 메뉴"
                     }
                 }
             })
@@ -172,6 +293,7 @@ class MediaPlayerActivity : AppCompatActivity() {
             p.prepare()
             p.playWhenReady = true
         } catch (t: Throwable) {
+            setControlsVisible(true)
             showFriendlyError(
                 "죄송합니다. 기기 메모리 또는 코덱 사양 한계로 재생을 시작하지 못했습니다.\n" +
                     "다른 앱을 닫은 뒤 다시 시도하거나 외부 플레이어로 열어 주세요."
@@ -203,31 +325,13 @@ class MediaPlayerActivity : AppCompatActivity() {
         }
     }
 
-    override fun onConfigurationChanged(newConfig: Configuration) {
-        super.onConfigurationChanged(newConfig)
-        applyOrientationUi(newConfig.orientation == Configuration.ORIENTATION_LANDSCAPE)
-    }
-
-    private fun applyOrientationUi(land: Boolean) {
-        if (isAudio) return
-        val full = land
-        topBar.visibility = if (full) View.GONE else View.VISIBLE
-        bottomBar.visibility = if (full) View.GONE else View.VISIBLE
-        val c = WindowInsetsControllerCompat(window, root)
-        if (full) {
-            c.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-            c.hide(WindowInsetsCompat.Type.systemBars())
-        } else {
-            c.show(WindowInsetsCompat.Type.systemBars())
-        }
-    }
-
     override fun onPause() {
         super.onPause()
         if (!isAudio) player?.pause()
     }
 
     override fun onDestroy() {
+        zoomPill.removeCallbacks(hideZoomPill)
         player?.release()
         player = null
         super.onDestroy()
