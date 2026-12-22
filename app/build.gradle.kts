@@ -14,8 +14,8 @@ android {
         applicationId = "com.bf.allreader"
         minSdk = 26
         targetSdk = 36
-        versionCode = 16
-        versionName = "0.91"
+        versionCode = 17
+        versionName = "0.93"
         // AI 부품은 최신 휴대폰(64비트 ARM)용만 넣어 용량을 줄인다
         ndk {
             abiFilters += listOf("arm64-v8a")
@@ -52,4 +52,7 @@ dependencies {
     implementation("com.google.mlkit:text-recognition-korean:16.0.1")
     // Google 공식 로그인(OAuth 2.0) — 앱 내 Google Drive 전용 탐색기 연동용
     implementation("com.google.android.gms:play-services-auth:21.3.0")
+    // 경량 오디오·동영상 재생 엔진(Media3 ExoPlayer: MP3/M4A/WAV/FLAC/OGG, MP4/MKV/MOV/WEBM/AVI)
+    implementation("androidx.media3:media3-exoplayer:1.5.1")
+    implementation("androidx.media3:media3-ui:1.5.1")
 }

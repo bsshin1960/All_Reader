@@ -281,6 +281,27 @@
 
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:background="@drawable/settings_card" android:orientation="vertical">
+                <LinearLayout android:id="@+id/setFormats" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:background="?attr/selectableItemBackground" android:gravity="center_vertical" android:minHeight="50dp" android:orientation="horizontal"
+                    android:paddingStart="12dp" android:paddingTop="5dp" android:paddingBottom="5dp" android:paddingEnd="14dp">
+                    <TextView android:layout_width="30dp" android:layout_height="30dp"
+                        android:background="@drawable/icon_circle" android:gravity="center"
+                        android:text="☑" android:textSize="14sp" />
+
+                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp" android:layout_weight="1" android:orientation="vertical">
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:text="연결할 파일 형식" android:textColor="@color/ink" android:textSize="15sp" />
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:text="기본 연결할 문서·오디오·동영상 선택" android:textColor="@color/text_sub" android:textSize="12sp" />
+                    </LinearLayout>
+                    <TextView android:id="@+id/valFormats" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:text="전체" android:textColor="?attr/colorPrimary" android:textSize="13sp" android:textStyle="bold" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp" android:text="›" android:textColor="@color/gray" android:textSize="22sp" />
+                </LinearLayout>
+                <View android:layout_width="match_parent" android:layout_height="1dp"
+                    android:layout_marginStart="54dp" android:background="@color/card_line" />
                 <LinearLayout android:id="@+id/setPerm" android:layout_width="match_parent" android:layout_height="wrap_content"
                     android:background="?attr/selectableItemBackground" android:gravity="center_vertical" android:minHeight="50dp" android:orientation="horizontal"
                     android:paddingStart="12dp" android:paddingTop="5dp" android:paddingBottom="5dp" android:paddingEnd="14dp">

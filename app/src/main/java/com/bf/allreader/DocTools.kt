@@ -64,6 +64,53 @@ object Prefs {
     fun lockDefault(c: Context) = sp(c).getBoolean("lock", false)
     fun setLockDefault(c: Context, v: Boolean) = sp(c).edit().putBoolean("lock", v).apply()
 
+    /** 최초 실행 시 '연결할 파일 형식 선택' 창을 표시했는지 여부 */
+    fun formatPromptShown(c: Context) = sp(c).getBoolean("fmtPromptShown", false)
+    fun setFormatPromptShown(c: Context, v: Boolean) = sp(c).edit().putBoolean("fmtPromptShown", v).apply()
+
+    /** 외부 연결 및 기본 허용 파일 형식 집합 (기본값: 전체 선택) */
+    fun enabledFormats(c: Context): Set<DocFormat> {
+        val raw = sp(c).getStringSet("enabledFormats", null)
+            ?: return DocFormat.entries.toSet()
+        return raw.mapNotNull { n -> DocFormat.entries.firstOrNull { it.name == n } }.toSet()
+    }
+
+    fun setEnabledFormats(c: Context, formats: Set<DocFormat>) {
+        sp(c).edit().putStringSet("enabledFormats", formats.map { it.name }.toSet()).apply()
+        applyFormatAliases(c, formats)
+    }
+
+    /** 선택된 형식만 외부 앱 '연결 프로그램' 목록에 나타나도록 activity-alias 활성/비활성 적용 */
+    fun applyFormatAliases(c: Context, enabled: Set<DocFormat>) {
+        val pm = c.packageManager
+        val pkg = c.packageName
+        val map = mapOf(
+            DocFormat.PDF to "$pkg.AliasPdf",
+            DocFormat.WORD to "$pkg.AliasWord",
+            DocFormat.PPT to "$pkg.AliasPpt",
+            DocFormat.EXCEL to "$pkg.AliasExcel",
+            DocFormat.HWP to "$pkg.AliasHwp",
+            DocFormat.IMG to "$pkg.AliasImg",
+            DocFormat.AUDIO to "$pkg.AliasAudio",
+            DocFormat.VIDEO to "$pkg.AliasVideo",
+            DocFormat.TXT to "$pkg.AliasTxt"
+        )
+        for ((fmt, cls) in map) {
+            val state = if (fmt in enabled)
+                android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+            else
+                android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DISABLED
+            try {
+                pm.setComponentEnabledSetting(
+                    android.content.ComponentName(pkg, cls),
+                    state,
+                    android.content.pm.PackageManager.DONT_KILL_APP
+                )
+            } catch (_: Exception) {
+            }
+        }
+    }
+
     /** 문서마다 마지막으로 본 쪽·배율 */
     fun lastPos(c: Context, key: String): Pair<Int, Float>? {
         val v = sp(c).getString("pos_$key", null) ?: return null

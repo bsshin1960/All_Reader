@@ -31,7 +31,11 @@ enum class DocFormat(
     EXCEL("Excel", "XLS", 0xFF1E9E5A.toInt(), listOf("xls", "xlsx"), true, "v1.1", "EXCEL"),
     HWP("HWP", "HWP", 0xFF1BA1D6.toInt(), listOf("hwp", "hwpx"), true, "v1.1", "HWP"),
     IMG("이미지", "IMG", 0xFF8E44AD.toInt(), listOf("jpg", "jpeg", "png", "gif", "bmp", "webp"), true, "v1.2", "IMG"),
+    AUDIO("오디오", "AUD", 0xFF00897B.toInt(), listOf("mp3", "m4a", "wav", "flac", "ogg"), true, "v0.93", "A/V"),
+    VIDEO("동영상", "VID", 0xFFC2185B.toInt(), listOf("mp4", "mkv", "mov", "webm", "avi"), true, "v0.93", "A/V"),
     TXT("텍스트", "TXT", 0xFF5B6475.toInt(), listOf("txt"), true, "v1.2", "TXT");
+
+    val isMedia: Boolean get() = this == AUDIO || this == VIDEO
 
     val developingMessage: String
         get() = if (this == HWP) "한글(HWP) 보기는 개발 중입니다. ($plannedVersion 예정)"

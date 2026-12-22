@@ -41,6 +41,7 @@ class MainActivity : AppCompatActivity() {
             "application/x-hwp", "application/haansofthwp", "application/vnd.hancom.hwp",
             "application/hwp+zip", "application/vnd.hancom.hwpx",
             "image/jpeg", "image/png", "image/gif", "image/bmp", "image/webp", "text/plain",
+            "audio/*", "video/*",
             "application/octet-stream"
         )
 
@@ -211,9 +212,15 @@ class MainActivity : AppCompatActivity() {
 
         findViewById<View>(R.id.permButton).setOnClickListener { requestAccess() }
         findViewById<View>(R.id.pickButton).setOnClickListener { pickPdf.launch(PICK_TYPES) }
+
+        if (!Prefs.formatPromptShown(this)) {
+            window.decorView.post { if (!isFinishing && !isDestroyed) showFormatSelectDialog(true) }
+        }
     }
 
     private fun setupSettings() {
+        findViewById<View>(R.id.setFormats).setOnClickListener { showFormatSelectDialog(false) }
+        updateFormatSummary()
         findViewById<View>(R.id.setPerm).setOnClickListener { requestAccess() }
         findViewById<View>(R.id.clearRecent).setOnClickListener {
             AlertDialog.Builder(this)
@@ -549,9 +556,12 @@ class MainActivity : AppCompatActivity() {
             else -> allDocs
         }
         val f = filter
-        // '전체'에는 문서만 보이고, 사진(IMG)은 IMG 탭에서만 보인다(사진이 많아 문서가 묻히지 않게).
-        var shown = if (f == null) base.filter { it.format != DocFormat.IMG || tab != Tab.HOME }
-        else base.filter { it.format == f }
+        // '전체'에는 일반 문서만 보이고, 사진은 IMG 탭, 오디오·동영상은 A/V 탭에서 보인다.
+        var shown = when {
+            f == null -> base.filter { (it.format != DocFormat.IMG && it.format?.isMedia != true) || tab != Tab.HOME }
+            f == DocFormat.AUDIO -> base.filter { it.format == DocFormat.AUDIO || it.format == DocFormat.VIDEO }
+            else -> base.filter { it.format == f }
+        }
         if (query.isNotEmpty()) shown = shown.filter { it.name.contains(query, ignoreCase = true) }
         if (tab != Tab.RECENT) shown = when (Prefs.sort(this)) {
             1 -> shown.sortedBy { it.name.lowercase() }
@@ -583,7 +593,7 @@ class MainActivity : AppCompatActivity() {
      */
     private fun buildTabs() {
         val d = resources.displayMetrics.density
-        val options = listOf<DocFormat?>(null) + DocFormat.entries
+        val options = listOf<DocFormat?>(null) + DocFormat.entries.filter { it != DocFormat.VIDEO }
         tabsRow.removeAllViews()
         tabViews.clear()
         for (fmt in options) {
@@ -675,7 +685,10 @@ class MainActivity : AppCompatActivity() {
         var files = kids.filter { it.isFile && !it.name.startsWith(".") }
             .mapNotNull { f -> DocFormat.fromName(f.name)?.let { DocFile(f.absolutePath, f.name, f.length(), f.lastModified(), it) } }
         val f = filter
-        if (f != null) files = files.filter { it.format == f }
+        if (f != null) {
+            files = if (f == DocFormat.AUDIO) files.filter { it.format == DocFormat.AUDIO || it.format == DocFormat.VIDEO }
+            else files.filter { it.format == f }
+        }
         if (query.isNotEmpty()) files = files.filter { it.name.contains(query, ignoreCase = true) }
         files = when (Prefs.sort(this)) {
             1 -> files.sortedBy { it.name.lowercase() }
@@ -794,21 +807,139 @@ class MainActivity : AppCompatActivity() {
             Ui.toast(this, fmt?.developingMessage ?: "지원하지 않는 형식입니다.")
             return
         }
-        val intent = Intent(this, ViewerActivity::class.java)
+        val target = if (fmt.isMedia) MediaPlayerActivity::class.java else ViewerActivity::class.java
+        val intent = Intent(this, target)
         if (d.isUri) {
             intent.data = Uri.parse(d.id)
             intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         } else {
-            intent.putExtra(ViewerActivity.EXTRA_PATH, d.id)
+            intent.putExtra(if (fmt.isMedia) MediaPlayerActivity.EXTRA_PATH else ViewerActivity.EXTRA_PATH, d.id)
         }
         startActivity(intent)
     }
 
     private fun openUri(uri: Uri) {
-        val intent = Intent(this, ViewerActivity::class.java)
+        val mime = try { contentResolver.getType(uri) ?: "" } catch (_: Exception) { "" }
+        val isMedia = mime.startsWith("audio/") || mime.startsWith("video/")
+        val intent = Intent(this, if (isMedia) MediaPlayerActivity::class.java else ViewerActivity::class.java)
         intent.data = uri
         intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         startActivity(intent)
+    }
+
+    private fun updateFormatSummary() {
+        val tv = findViewById<TextView>(R.id.valFormats) ?: return
+        val enabled = Prefs.enabledFormats(this)
+        val allCount = DocFormat.entries.size
+        tv.text = when {
+            enabled.size == allCount -> "전체 (${allCount}개)"
+            enabled.isEmpty() -> "선택 안 함"
+            enabled.size <= 2 -> enabled.joinToString(", ") { it.label }
+            else -> "${enabled.first().label} 외 ${enabled.size - 1}개"
+        }
+    }
+
+    /** 최초 실행 및 설정에서 호출: All Reader로 연결할 파일 형식(전체 / 개별)을 체크하는 대화창 */
+    private fun showFormatSelectDialog(firstRun: Boolean) {
+        val formats = DocFormat.entries
+        val current = Prefs.enabledFormats(this)
+        val checked = BooleanArray(formats.size) { formats[it] in current }
+        val d = resources.displayMetrics.density
+
+        val container = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            val pad = (18 * d).toInt()
+            setPadding(pad, (10 * d).toInt(), pad, (6 * d).toInt())
+        }
+
+        val hint = TextView(this).apply {
+            text = "All Reader에서 기본으로 연결해 열 파일 형식을 선택하세요.\n" +
+                "체크 해제한 형식은 다른 앱에서 열 때 방해하지 않으며, 설정에서 언제든 바꿀 수 있습니다."
+            textSize = 13f
+            setTextColor(getColor(R.color.text_sub))
+            setPadding(0, 0, 0, (10 * d).toInt())
+        }
+        container.addView(hint)
+
+        val cbAll = android.widget.CheckBox(this).apply {
+            text = "전체 선택 (${formats.size}개 형식)"
+            textSize = 15f
+            setTypeface(null, android.graphics.Typeface.BOLD)
+            isChecked = checked.all { it }
+        }
+        container.addView(cbAll)
+
+        val div = View(this).apply {
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, (1 * d).toInt()
+            ).apply {
+                topMargin = (4 * d).toInt()
+                bottomMargin = (4 * d).toInt()
+            }
+            setBackgroundColor(getColor(R.color.card_line))
+        }
+        container.addView(div)
+
+        val itemBoxes = ArrayList<android.widget.CheckBox>(formats.size)
+        var syncing = false
+        for (i in formats.indices) {
+            val fmt = formats[i]
+            val extSample = fmt.extensions.take(4).joinToString(", ") { ".$it" }
+            val cb = android.widget.CheckBox(this).apply {
+                text = "${fmt.label} ($extSample)"
+                textSize = 14f
+                isChecked = checked[i]
+                setOnCheckedChangeListener { _, isChecked ->
+                    checked[i] = isChecked
+                    if (!syncing) {
+                        syncing = true
+                        cbAll.isChecked = checked.all { it }
+                        syncing = false
+                    }
+                }
+            }
+            itemBoxes.add(cb)
+            container.addView(cb)
+        }
+
+        cbAll.setOnCheckedChangeListener { _, isChecked ->
+            if (!syncing) {
+                syncing = true
+                for (i in formats.indices) {
+                    checked[i] = isChecked
+                    itemBoxes[i].isChecked = isChecked
+                }
+                syncing = false
+            }
+        }
+
+        val scroll = android.widget.ScrollView(this).apply { addView(container) }
+        val dlg = AlertDialog.Builder(this)
+            .setTitle(if (firstRun) "기본 연결 파일 형식 선택" else "연결할 파일 형식")
+            .setView(scroll)
+            .setCancelable(!firstRun)
+            .setPositiveButton("적용") { _, _ ->
+                val selected = formats.indices.filter { checked[it] }.map { formats[it] }.toSet()
+                Prefs.setEnabledFormats(this, selected)
+                Prefs.setFormatPromptShown(this, true)
+                updateFormatSummary()
+                Ui.toast(this, "선택한 ${selected.size}개 형식이 연결 설정되었습니다.")
+            }
+            .setNeutralButton("기본 앱 설정") { _, _ ->
+                val selected = formats.indices.filter { checked[it] }.map { formats[it] }.toSet()
+                Prefs.setEnabledFormats(this, selected)
+                Prefs.setFormatPromptShown(this, true)
+                updateFormatSummary()
+                try {
+                    startActivity(Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS))
+                } catch (_: Exception) {
+                    Ui.toast(this, "휴대폰 설정 → 앱 → 기본 앱에서 변경하실 수 있습니다.")
+                }
+            }
+        if (!firstRun) {
+            dlg.setNegativeButton("취소", null)
+        }
+        dlg.show()
     }
 
     private fun requestAccess() {

@@ -60,6 +60,7 @@ class CloudDriveActivity : AppCompatActivity() {
             "application/x-hwp", "application/haansofthwp", "application/vnd.hancom.hwp",
             "application/hwp+zip", "application/vnd.hancom.hwpx",
             "image/jpeg", "image/png", "image/gif", "image/bmp", "image/webp", "text/plain",
+            "audio/*", "video/*",
             "application/octet-stream"
         )
     }
@@ -380,9 +381,16 @@ class CloudDriveActivity : AppCompatActivity() {
                 runOnUiThread {
                     if (isDestroyed) return@runOnUiThread
                     setLoading(false)
-                    val i = Intent(this, ViewerActivity::class.java)
-                    i.putExtra(ViewerActivity.EXTRA_PATH, dst.absolutePath)
-                    startActivity(i)
+                    val fmt = DocFormat.fromName(dst.name)
+                    if (fmt?.isMedia == true) {
+                        val i = Intent(this, MediaPlayerActivity::class.java)
+                        i.putExtra(MediaPlayerActivity.EXTRA_PATH, dst.absolutePath)
+                        startActivity(i)
+                    } else {
+                        val i = Intent(this, ViewerActivity::class.java)
+                        i.putExtra(ViewerActivity.EXTRA_PATH, dst.absolutePath)
+                        startActivity(i)
+                    }
                 }
             } catch (e: UserRecoverableAuthException) {
                 runOnUiThread {

@@ -39,54 +39,162 @@
         <activity
             android:name=".ViewerActivity"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
-            android:exported="true">
+            android:exported="false" />
+
+        <activity
+            android:name=".MediaPlayerActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
+            android:exported="false" />
+
+        <!-- 형식별 외부 파일 연결 별칭(설정에서 개별 ON/OFF 제어) -->
+        <activity-alias
+            android:name=".AliasPdf"
+            android:enabled="true"
+            android:exported="true"
+            android:targetActivity=".ViewerActivity">
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:scheme="content" />
+                <data android:scheme="file" />
                 <data android:mimeType="application/pdf" />
-                <data android:mimeType="application/msword" />
-                <data android:mimeType="application/vnd.openxmlformats-officedocument.wordprocessingml.document" />
-                <data android:mimeType="application/vnd.ms-excel" />
-                <data android:mimeType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" />
-                <data android:mimeType="application/vnd.ms-powerpoint" />
-                <data android:mimeType="application/vnd.openxmlformats-officedocument.presentationml.presentation" />
-                <data android:mimeType="application/x-hwp" />
-                <data android:mimeType="application/haansofthwp" />
-                <data android:mimeType="application/vnd.hancom.hwp" />
-                <data android:mimeType="application/hwp+zip" />
-                <data android:mimeType="application/vnd.hancom.hwpx" />
-                <data android:mimeType="image/jpeg" />
-                <data android:mimeType="image/png" />
-                <data android:mimeType="image/gif" />
-                <data android:mimeType="image/bmp" />
-                <data android:mimeType="image/webp" />
-                <data android:mimeType="text/plain" />
             </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".AliasWord"
+            android:enabled="true"
+            android:exported="true"
+            android:targetActivity=".ViewerActivity">
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" />
                 <data android:scheme="file" />
-                <data android:mimeType="application/pdf" />
                 <data android:mimeType="application/msword" />
                 <data android:mimeType="application/vnd.openxmlformats-officedocument.wordprocessingml.document" />
-                <data android:mimeType="application/vnd.ms-excel" />
-                <data android:mimeType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".AliasPpt"
+            android:enabled="true"
+            android:exported="true"
+            android:targetActivity=".ViewerActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" />
+                <data android:scheme="file" />
                 <data android:mimeType="application/vnd.ms-powerpoint" />
                 <data android:mimeType="application/vnd.openxmlformats-officedocument.presentationml.presentation" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".AliasExcel"
+            android:enabled="true"
+            android:exported="true"
+            android:targetActivity=".ViewerActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" />
+                <data android:scheme="file" />
+                <data android:mimeType="application/vnd.ms-excel" />
+                <data android:mimeType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".AliasHwp"
+            android:enabled="true"
+            android:exported="true"
+            android:targetActivity=".ViewerActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" />
+                <data android:scheme="file" />
                 <data android:mimeType="application/x-hwp" />
                 <data android:mimeType="application/haansofthwp" />
                 <data android:mimeType="application/vnd.hancom.hwp" />
                 <data android:mimeType="application/hwp+zip" />
                 <data android:mimeType="application/vnd.hancom.hwpx" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".AliasImg"
+            android:enabled="true"
+            android:exported="true"
+            android:targetActivity=".ViewerActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" />
+                <data android:scheme="file" />
                 <data android:mimeType="image/jpeg" />
                 <data android:mimeType="image/png" />
                 <data android:mimeType="image/gif" />
                 <data android:mimeType="image/bmp" />
                 <data android:mimeType="image/webp" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".AliasAudio"
+            android:enabled="true"
+            android:exported="true"
+            android:targetActivity=".MediaPlayerActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" />
+                <data android:scheme="file" />
+                <data android:mimeType="audio/mpeg" />
+                <data android:mimeType="audio/mp4" />
+                <data android:mimeType="audio/x-m4a" />
+                <data android:mimeType="audio/wav" />
+                <data android:mimeType="audio/x-wav" />
+                <data android:mimeType="audio/flac" />
+                <data android:mimeType="audio/ogg" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".AliasVideo"
+            android:enabled="true"
+            android:exported="true"
+            android:targetActivity=".MediaPlayerActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" />
+                <data android:scheme="file" />
+                <data android:mimeType="video/mp4" />
+                <data android:mimeType="video/x-matroska" />
+                <data android:mimeType="video/quicktime" />
+                <data android:mimeType="video/webm" />
+                <data android:mimeType="video/x-msvideo" />
+                <data android:mimeType="video/avi" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".AliasTxt"
+            android:enabled="true"
+            android:exported="true"
+            android:targetActivity=".ViewerActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" />
+                <data android:scheme="file" />
                 <data android:mimeType="text/plain" />
             </intent-filter>
-        </activity>
+        </activity-alias>
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.files"
@@ -96,6 +204,7 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/file_paths" />
         </provider>
+
         <receiver
             android:name=".RecentWidget"
             android:exported="false"
