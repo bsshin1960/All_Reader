@@ -556,12 +556,9 @@ class MainActivity : AppCompatActivity() {
             else -> allDocs
         }
         val f = filter
-        // '전체'에는 일반 문서만 보이고, 사진은 IMG 탭, 오디오·동영상은 A/V 탭에서 보인다.
-        var shown = when {
-            f == null -> base.filter { (it.format != DocFormat.IMG && it.format?.isMedia != true) || tab != Tab.HOME }
-            f == DocFormat.AUDIO -> base.filter { it.format == DocFormat.AUDIO || it.format == DocFormat.VIDEO }
-            else -> base.filter { it.format == f }
-        }
+        // '전체'에는 일반 문서만 보이고, 사진은 IMG, 오디오·동영상은 AUDIO/VIDEO 탭에서 보인다.
+        var shown = if (f == null) base.filter { (it.format != DocFormat.IMG && it.format?.isMedia != true) || tab != Tab.HOME }
+        else base.filter { it.format == f }
         if (query.isNotEmpty()) shown = shown.filter { it.name.contains(query, ignoreCase = true) }
         if (tab != Tab.RECENT) shown = when (Prefs.sort(this)) {
             1 -> shown.sortedBy { it.name.lowercase() }
@@ -593,7 +590,7 @@ class MainActivity : AppCompatActivity() {
      */
     private fun buildTabs() {
         val d = resources.displayMetrics.density
-        val options = listOf<DocFormat?>(null) + DocFormat.entries.filter { it != DocFormat.VIDEO }
+        val options = listOf<DocFormat?>(null) + DocFormat.entries
         tabsRow.removeAllViews()
         tabViews.clear()
         for (fmt in options) {
@@ -627,11 +624,18 @@ class MainActivity : AppCompatActivity() {
             } else {
                 box.orientation = LinearLayout.VERTICAL
                 box.gravity = Gravity.CENTER_HORIZONTAL
-                box.layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f)
+                box.layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    LinearLayout.LayoutParams.MATCH_PARENT
+                )
                 name.textSize = 13f
                 name.gravity = Gravity.CENTER
+                name.setPadding((11 * d).toInt(), 0, (11 * d).toInt(), 0)
                 name.layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, 0, 1f)
-                bar.layoutParams = LinearLayout.LayoutParams((28 * d).toInt(), (3 * d).toInt())
+                bar.layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, (3 * d).toInt()).apply {
+                    marginStart = (8 * d).toInt()
+                    marginEnd = (8 * d).toInt()
+                }
                 box.addView(name)
                 box.addView(bar)
             }
@@ -685,10 +689,7 @@ class MainActivity : AppCompatActivity() {
         var files = kids.filter { it.isFile && !it.name.startsWith(".") }
             .mapNotNull { f -> DocFormat.fromName(f.name)?.let { DocFile(f.absolutePath, f.name, f.length(), f.lastModified(), it) } }
         val f = filter
-        if (f != null) {
-            files = if (f == DocFormat.AUDIO) files.filter { it.format == DocFormat.AUDIO || it.format == DocFormat.VIDEO }
-            else files.filter { it.format == f }
-        }
+        if (f != null) files = files.filter { it.format == f }
         if (query.isNotEmpty()) files = files.filter { it.name.contains(query, ignoreCase = true) }
         files = when (Prefs.sort(this)) {
             1 -> files.sortedBy { it.name.lowercase() }

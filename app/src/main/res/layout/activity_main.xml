@@ -27,14 +27,21 @@
             app:title="All Reader"
             app:titleTextColor="@color/white" />
 
-        <!-- 형식 탭 한 줄: 전체 · PDF · WORD · PPT · EXCEL · HWP · IMG · TXT -->
-        <LinearLayout
-            android:id="@+id/tabs"
+        <!-- 형식 탭 한 줄(좌우 스크롤): 전체 · PDF · WORD · PPT · EXCEL · HWP · IMG · AUDIO · VIDEO · TXT -->
+        <HorizontalScrollView
+            android:id="@+id/tabsScroll"
             android:layout_width="match_parent"
-            android:layout_height="34dp"
-            android:orientation="horizontal"
-            android:paddingStart="4dp"
-            android:paddingEnd="4dp" />
+            android:layout_height="36dp"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:id="@+id/tabs"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:orientation="horizontal"
+                android:paddingStart="6dp"
+                android:paddingEnd="6dp" />
+        </HorizontalScrollView>
     </LinearLayout>
 
     <include
