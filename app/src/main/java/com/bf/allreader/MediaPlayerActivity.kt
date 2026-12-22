@@ -9,6 +9,7 @@ import android.view.GestureDetector
 import android.view.MotionEvent
 import android.view.ScaleGestureDetector
 import android.view.View
+import android.view.ViewGroup
 import android.view.WindowManager
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
@@ -38,7 +39,7 @@ class MediaPlayerActivity : AppCompatActivity() {
         const val EXTRA_PATH = "path"
         private val SPEEDS = floatArrayOf(0.5f, 0.8f, 1.0f, 1.25f, 1.5f, 2.0f)
         private const val MIN_VIDEO_ZOOM = 1.0f
-        private const val MAX_VIDEO_ZOOM = 5.0f
+        private const val MAX_VIDEO_ZOOM = 10.0f
     }
 
     private var player: ExoPlayer? = null
@@ -62,7 +63,7 @@ class MediaPlayerActivity : AppCompatActivity() {
     private var repeatOn: Boolean = false
     private var controlsVisible: Boolean = false
 
-    // 비디오 확대(100% ~ 300%) 및 드래그 이동 상태
+    // 비디오 확대(100% ~ 1000%) 및 드래그 이동 상태
     private var videoZoom: Float = 1.0f
     private var panX: Float = 0f
     private var panY: Float = 0f
@@ -217,20 +218,32 @@ class MediaPlayerActivity : AppCompatActivity() {
 
     private fun applyVideoZoomTransform() {
         val surface = playerView.videoSurfaceView ?: return
+        // AspectRatioFrameLayout(exo_content_frame) 자체를 확대/이동해야
+        // 세로 모드에서 가로 영상을 확대할 때 레터박스 경계에 잘리지 않고 상하 전체 화면으로 가득 참
+        val target: View = (surface.parent as? ViewGroup)?.takeIf { it !== playerView } ?: surface
+        var p = target.parent
+        while (p is ViewGroup && p !== playerView) {
+            p.clipChildren = false
+            p.clipToPadding = false
+            p = p.parent
+        }
+
         if (videoZoom <= 1.01f) {
             videoZoom = 1.0f
             panX = 0f
             panY = 0f
         } else {
-            val maxX = max(0f, surface.width * (videoZoom - 1f) / 2f)
-            val maxY = max(0f, surface.height * (videoZoom - 1f) / 2f)
+            val viewW = if (playerView.width > 0) playerView.width.toFloat() else target.width.toFloat()
+            val viewH = if (playerView.height > 0) playerView.height.toFloat() else target.height.toFloat()
+            val maxX = max(0f, (target.width * videoZoom - viewW) / 2f)
+            val maxY = max(0f, (target.height * videoZoom - viewH) / 2f)
             panX = panX.coerceIn(-maxX, maxX)
             panY = panY.coerceIn(-maxY, maxY)
         }
-        surface.scaleX = videoZoom
-        surface.scaleY = videoZoom
-        surface.translationX = panX
-        surface.translationY = panY
+        target.scaleX = videoZoom
+        target.scaleY = videoZoom
+        target.translationX = panX
+        target.translationY = panY
     }
 
     private fun showZoomBadge() {
