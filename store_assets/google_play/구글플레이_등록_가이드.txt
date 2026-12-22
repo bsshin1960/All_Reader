@@ -1,0 +1,121 @@
+======================================================================
+  All Reader (com.bf.allreader) Google Play Console 등록 완벽 가이드
+  (개인 개발자 계정 · bftechworks@gmail.com 기준)
+======================================================================
+
+[STEP 0] 시작 전 1분 준비 (GitHub Pages 개인정보처리방침 활성화)
+----------------------------------------------------------------------
+1. 브라우저에서 https://github.com/bsshin1960/All_Reader 접속
+2. 상단 [Settings] → 좌측 [Pages] 클릭
+3. Branch: [main] / Folder: [/docs] 선택 후 [Save] 클릭
+4. 1~2분 뒤 아래 주소가 열리는지 확인:
+   https://bsshin1960.github.io/All_Reader/privacy.html
+
+======================================================================
+[STEP 1] Google Play Console 가입 및 앱 만들기 (사용자님 직접 진행)
+======================================================================
+1. https://play.google.com/console 접속 → bftechworks@gmail.com 로그인
+2. 개발자 계정 유형: [개인(자신)] 선택 → 등록비 $25(1회) 결제 및 신원 인증
+3. [앱 만들기] 클릭:
+   - 앱 이름: All Reader - 모든 문서·미디어 뷰어
+   - 기본 언어: 한국어 (ko-KR)
+   - 앱 또는 게임: 앱
+   - 무료 또는 유료: 무료
+   - 선언 체크박스 2개 체크 후 [앱 만들기]
+
+======================================================================
+[STEP 2] 기본 스토어 등록정보 (그대로 복사·붙여넣기)
+======================================================================
+• 앱 이름 (최대 30자):
+  All Reader - 모든 문서·미디어 뷰어
+
+• 간단한 설명 (최대 80자):
+  광고 없이 오프라인으로 PDF·오피스·한글(HWP)·이미지·오디오·동영상을 여는 통합 뷰어
+
+• 자세한 설명 (최대 4000자):
+All Reader는 별도의 유료 오피스 앱이나 인터넷 연결 없이, 스마트폰 안의 모든 문서와 미디어를 빠르고 안전하게 열어볼 수 있는 통합 오프라인 뷰어입니다.
+
+■ 지원하는 파일 형식
+• 문서: PDF, Word(.doc/.docx), PowerPoint(.ppt/.pptx), Excel(.xls/.xlsx), 한글(.hwp/.hwpx), 텍스트(.txt)
+• 이미지: JPG, PNG, GIF, WEBP, BMP
+• 오디오: MP3, M4A, WAV, FLAC, OGG (통화 녹음 폴더 자동 제외)
+• 동영상: MP4, MKV, MOV, WEBM, AVI
+
+■ 주요 기능
+• 광고 없는 100% 오프라인 보안 열람 (초고속 디스크 캐시로 1초 이내 실행)
+• 온디바이스 한국어·영문 OCR: 사진·스캔 문서나 확대 화면의 글자를 오프라인으로 인식해 텍스트 추출·복사·음성 낭독
+• 큰 글씨(글자 모드) 및 한국어 TTS 음성 읽어주기 (속도 조절 지원)
+• AI 선명하게(4배 초해상도): 흐릿한 문서·이미지를 오프라인 AI로 선명하게 보정
+• 가로 모드 자동 전체 화면 & A4 세로 문서 2% 중복 슬라이드 넘김
+• PDF 암호 해제, 목차·하이퍼링크 이동, 문서 내 검색, 형광펜·펜·메모 주석
+• 오디오·동영상 깔끔한 전체 화면 재생 (1회 터치 일시 정지/재생, 2회 터치 조작 메뉴, 동영상 최대 1000% 상하 전체화면 확대)
+• 원하는 파일 형식만 선택 연결 (최초 실행 및 설정에서 9종 형식 개별 체크)
+• Google Drive 전용 탐색기 및 시스템 클라우드 열기 지원
+
+• 앱 아이콘 (512x512 PNG):
+  G:\Cowork\All_Reader\store_assets\google_play\icon_512x512.png
+• 그래픽 이미지 / Feature Graphic (1024x500 PNG):
+  G:\Cowork\All_Reader\store_assets\google_play\feature_graphic_1024x500.png
+• 휴대전화 스크린샷 (4장):
+  G:\Cowork\All_Reader\store_assets\google_play\screenshot_01_home.png ~ 04.png
+• 카테고리: 생산성 (Productivity) 또는 도구 (Tools)
+• 스토어 연락처 이메일: bftechworks@gmail.com
+• 웹사이트(선택): https://bsshin1960.github.io/All_Reader/privacy.html
+
+======================================================================
+[STEP 3] 앱 콘텐츠(정책 설문) 복사용 답변표
+======================================================================
+1. 개인정보처리방침:
+   https://bsshin1960.github.io/All_Reader/privacy.html
+
+2. 앱 액세스 권한:
+   [특수 액세스 권한 없이 모든 기능을 사용할 수 있음] 선택
+
+3. 광고:
+   [아니요, 앱에 광고가 포함되어 있지 않습니다] 선택
+
+4. 콘텐츠 등급 (연령 등급 설문):
+   - 이메일: bftechworks@gmail.com
+   - 카테고리: 유틸리티, 생산성, 커뮤니케이션 또는 기타
+   - 폭력/성적/욕설/도박/사용자 간 소통/위치 공유 등 모두 [아니요] 선택
+   → 자동으로 [전체 이용가] 등급 발급
+
+5. 타겟층:
+   - 만 13세 이상 (13-15, 16-17, 만 18세 이상 체크) 권장
+   - 어린이에게 의도치 않게 어필할 수 있음: [아니요]
+
+6. 뉴스 앱 / 코로나19 / 금융 / 건강 앱:
+   - 모두 [아니요] 선택
+
+7. 데이터 보안 (Data Safety):
+   - 앱에서 필수 사용자 데이터 유형을 수집하거나 공유하나요? → [아니요]
+   (이유: 개발사 서버로 전송하는 데이터가 없으며, Google Drive는 사용자가 선택적으로 본인 계정에 직접 연결하는 기능입니다.)
+
+8. 모든 파일 접근 권한 (MANAGE_EXTERNAL_STORAGE) 선언 — ★ 매우 중요 ★
+   - 핵심 기능 선택: [파일 관리] 및 [문서 뷰어/검색]
+   - 영문 설명문 (그대로 복사):
+     All Reader is an offline-first all-in-one document and media viewer/manager supporting PDF, Word (DOC/DOCX), PowerPoint (PPT/PPTX), Excel (XLS/XLSX), Korean HWP/HWPX, TXT, images, audio, and video files. Its core functionality requires discovering, opening, searching, organizing (renaming, copying, deleting), and browsing all local document and media folders across device storage without uploading files to external servers. Because Android SAF cannot scan and index existing user documents across arbitrary storage folders for an integrated offline library, MANAGE_EXTERNAL_STORAGE is essential for the app's primary purpose.
+   - 동영상 링크 요구 시:
+     휴대폰 화면 녹화로 [앱 실행 → 파일 목록/폴더 탐색 → PDF·HWP·미디어 열기] 과정을 25초 정도 촬영해 유튜브(일부 공개)에 올린 URL을 입력하시면 됩니다.
+
+======================================================================
+[STEP 4] 정식 AAB 업로드 & 개인 계정 12명·14일 비공개 테스트 절차
+======================================================================
+• 업로드할 파일:
+  G:\Cowork\All_Reader\release\AllReader_v0.93_release.aab
+  (※ 16KB 메모리 페이지 정렬 및 정식 서명 검증 완료)
+
+• 신규 개인 개발자 계정 필수 절차 (구글 정책):
+  1. Play Console 좌측 [테스트 → 비공개 테스트] 트랙 선택
+  2. 국가 선택(대한민국) → 위 AAB 파일 업로드 → 검토 제출
+  3. 테스터 이메일 목록에 지인·가족·동료의 Google 계정(Gmail) 최소 12명 등록
+     (안전을 위해 15~20명 등록 권장)
+  4. 검토 승인 후 생성되는 '비공개 테스트 참여 링크'를 테스터들에게 전달
+     → 12명 이상이 링크를 눌러 앱을 설치하고 **14일 연속 유지**
+  5. 14일 완료 후 [프로덕션 액세스 신청] 클릭 → 승인되면 구글 플레이 정식 출시 완료!
+
+※ [중요 백업]
+  G:\Cowork\All_Reader\keystore\allreader-release.jks
+  G:\Cowork\All_Reader\keystore.properties
+  위 2개 파일은 향후 앱 업데이트 시 반드시 필요하므로 USB/외장하드에 꼭 백업하세요!
+======================================================================

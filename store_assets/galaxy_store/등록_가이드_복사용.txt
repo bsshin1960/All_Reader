@@ -10,7 +10,7 @@
 - 카테고리: 생산성 (Productivity) 또는 도구 (Tools)
 - 가격: 무료 (Free)
 - 연령 등급: 전체 이용가 (4+ / Everyone)
-- 고객 지원 이메일: bsshin1960@gmail.com
+- 고객 지원 이메일: bftechworks@gmail.com
 - 개인정보처리방침 URL (GitHub Pages 활성화 후):
   https://bsshin1960.github.io/All_Reader/privacy.html
   ※ GitHub 저장소 → Settings → Pages → Branch: main / Folder: /docs 저장 후 1~2분 뒤 접속 확인
