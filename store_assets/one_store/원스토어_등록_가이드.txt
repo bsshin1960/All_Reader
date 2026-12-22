@@ -1,0 +1,50 @@
+======================================================================
+  All Reader (com.bf.allreader) 원스토어(ONE store) 등록 복사용 가이드
+  (개인 개발자 · bftechworks@gmail.com 기준)
+======================================================================
+
+[1] 상품 기본 정보
+- 상품명: All Reader - 모든 문서·미디어 뷰어
+- 패키지명: com.bf.allreader
+- 버전: 0.93 (versionCode: 17)
+- 카테고리: 생산성 또는 유틸리티
+- 판매 가격: 무료
+- 이용 등급: 전체이용가
+- 고객 지원 이메일: bftechworks@gmail.com
+- 개인정보처리방침 URL:
+  https://bsshin1960.github.io/All_Reader/privacy.html
+
+[2] 검색 키워드 (태그)
+PDF뷰어, 한글뷰어, HWP뷰어, 오피스뷰어, 문서뷰어, 워드뷰어, 엑셀뷰어, PPT뷰어, OCR, TTS, 오디오플레이어, 동영상플레이어, AllReader
+
+[3] 요약 설명 (한 줄 소개)
+광고 없이 오프라인으로 PDF·Word·PPT·Excel·한글(HWP)·이미지·오디오·동영상을 한 번에 여는 초고속 통합 뷰어
+
+[4] 상세 설명
+All Reader는 별도의 유료 오피스 앱이나 인터넷 연결 없이, 스마트폰 안의 모든 문서와 미디어를 빠르고 안전하게 열어볼 수 있는 통합 오프라인 뷰어입니다.
+
+■ 지원 형식
+• 문서: PDF, Word(.doc/.docx), PowerPoint(.ppt/.pptx), Excel(.xls/.xlsx), 한글(.hwp/.hwpx), 텍스트(.txt)
+• 이미지: JPG, PNG, GIF, WEBP, BMP
+• 오디오: MP3, M4A, WAV, FLAC, OGG (통화 녹음 폴더 자동 제외)
+• 동영상: MP4, MKV, MOV, WEBM, AVI
+
+■ 핵심 기능
+• 광고 없는 100% 오프라인 보안 열람 (0.6초 초고속 실행)
+• 온디바이스 한국어·영문 OCR: 사진·스캔 문서·확대 화면의 글자를 오프라인으로 추출·복사·음성 낭독
+• 큰 글씨(글자 모드) 및 한국어 TTS 음성 읽어주기
+• AI 선명하게(4배 초해상도): 흐릿한 문서·이미지를 오프라인 AI로 보정
+• 가로 모드 자동 전체 화면 & A4 세로 문서 2% 중복 슬라이드 넘김
+• 오디오·동영상 깔끔한 전체 화면 재생 (1회 터치 정지/재생, 2회 터치 조작 메뉴, 동영상 1000% 상하 전체화면 확대)
+• 원하는 파일 형식만 선택 연결 (9종 형식 개별 체크)
+• Google Drive 전용 탐색기 및 시스템 클라우드 열기 지원
+
+[5] 검증 요청 참고사항 (권한 설명)
+본 앱은 기기 내 PDF·오피스·한글(HWP)·텍스트·이미지·오디오·동영상 파일을 통합 탐색·열람·관리하는 오프라인 전용 뷰어입니다. 핵심 기능 수행을 위해 모든 파일 접근 권한(MANAGE_EXTERNAL_STORAGE)을 사용하며, 이용자의 파일과 개인정보는 외부 서버로 일절 전송되지 않습니다.
+
+[6] 업로드 파일 위치
+• 정식 서명 Release APK: G:\Cowork\All_Reader\release\AllReader_v0.93_release.apk
+• 앱 아이콘 (512x512 PNG): G:\Cowork\All_Reader\store_assets\one_store\icon_512x512.png
+• 홍보 배너 (1024x500 PNG): G:\Cowork\All_Reader\store_assets\one_store\banner_1024x500.png
+• 스크린샷 (4장): G:\Cowork\All_Reader\store_assets\one_store\screenshot_01~04.png
+======================================================================
