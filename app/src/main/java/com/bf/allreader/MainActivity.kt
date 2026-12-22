@@ -926,17 +926,6 @@ class MainActivity : AppCompatActivity() {
                 updateFormatSummary()
                 Ui.toast(this, "선택한 ${selected.size}개 형식이 연결 설정되었습니다.")
             }
-            .setNeutralButton("기본 앱 설정") { _, _ ->
-                val selected = formats.indices.filter { checked[it] }.map { formats[it] }.toSet()
-                Prefs.setEnabledFormats(this, selected)
-                Prefs.setFormatPromptShown(this, true)
-                updateFormatSummary()
-                try {
-                    startActivity(Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS))
-                } catch (_: Exception) {
-                    Ui.toast(this, "휴대폰 설정 → 앱 → 기본 앱에서 변경하실 수 있습니다.")
-                }
-            }
         if (!firstRun) {
             dlg.setNegativeButton("취소", null)
         }

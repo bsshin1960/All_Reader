@@ -448,46 +448,6 @@
                 </LinearLayout>
             </LinearLayout>
 
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:layout_marginStart="4dp" android:layout_marginTop="12dp" android:layout_marginBottom="5dp"
-                android:text="업데이트 예정" android:textColor="?attr/colorPrimary" android:textSize="13sp" android:textStyle="bold" />
-
-            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:background="@drawable/settings_card" android:orientation="vertical">
-                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-                    android:gravity="center_vertical" android:minHeight="50dp" android:orientation="horizontal"
-                    android:paddingStart="12dp" android:paddingTop="5dp" android:paddingBottom="5dp" android:paddingEnd="14dp">
-                    <TextView android:layout_width="30dp" android:layout_height="30dp"
-                        android:background="@drawable/icon_circle" android:gravity="center"
-                        android:text="🆕" android:textSize="14sp" />
-
-                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
-                        android:layout_marginStart="12dp" android:layout_weight="1" android:orientation="vertical">
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                            android:text="다음 버전" android:textColor="@color/ink" android:textSize="15sp" />
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                            android:text="한글·워드·PPT 모양 개선 · 표 테두리·글꼴 · 한글 글꼴(설정)" android:textColor="@color/text_sub" android:textSize="12sp" />
-                    </LinearLayout>
-                </LinearLayout>
-                <View android:layout_width="match_parent" android:layout_height="1dp"
-                    android:layout_marginStart="54dp" android:background="@color/card_line" />
-                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-                    android:gravity="center_vertical" android:minHeight="50dp" android:orientation="horizontal"
-                    android:paddingStart="12dp" android:paddingTop="5dp" android:paddingBottom="5dp" android:paddingEnd="14dp">
-                    <TextView android:layout_width="30dp" android:layout_height="30dp"
-                        android:background="@drawable/icon_circle" android:gravity="center"
-                        android:text="🆕" android:textSize="14sp" />
-
-                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
-                        android:layout_marginStart="12dp" android:layout_weight="1" android:orientation="vertical">
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                            android:text="v1.8 검토" android:textColor="@color/ink" android:textSize="15sp" />
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                            android:text="글자 인식(OCR) — 사진·스캔 문서의 글자 읽기" android:textColor="@color/text_sub" android:textSize="12sp" />
-                    </LinearLayout>
-                </LinearLayout>
-            </LinearLayout>
-
             <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:layout_marginTop="10dp" android:gravity="center" android:text="광고와 인터넷 사용이 없습니다\nCopyright © 2026 Shinbosung. All Rights Reserved."
                 android:textColor="@color/text_sub" android:textSize="11sp" />
