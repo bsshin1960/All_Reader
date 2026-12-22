@@ -25,7 +25,7 @@ class FileRepository(private val context: Context) {
             ) == PackageManager.PERMISSION_GRANTED
         }
 
-    private fun cacheFile(): File = File(context.cacheDir, "doc_index_v1.tsv")
+    private fun cacheFile(): File = File(context.cacheDir, "doc_index_v2.tsv")
 
     /** 디스크 캐시에 저장된 문서 목록을 빠르게 불러온다(앱 재실행 시 0.1초 즉시 표시용). */
     fun loadCachedDocuments(): List<DocFile> {
@@ -52,7 +52,8 @@ class FileRepository(private val context: Context) {
     /** 스캔 결과를 디스크 캐시에 원자적으로 저장한다. */
     fun saveCachedDocuments(docs: List<DocFile>) {
         try {
-            val tmp = File(context.cacheDir, "doc_index_v1.tsv.tmp")
+            File(context.cacheDir, "doc_index_v1.tsv").delete()
+            val tmp = File(context.cacheDir, "doc_index_v2.tsv.tmp")
             tmp.bufferedWriter(Charsets.UTF_8).use { w ->
                 for (d in docs) {
                     val fmt = d.format ?: continue
@@ -69,29 +70,44 @@ class FileRepository(private val context: Context) {
     }
 
     companion object {
-        /** 통화 녹음·음성 메모·시스템 알림음 폴더 자동 제외(초기 로딩 속도 및 목록 깔끔함 유지) */
+        /** 통화 녹음·음성 메모·시스템 알림음 폴더 자동 제외(영문·한글 포함, 초기 로딩 속도 및 목록 깔끔함 유지) */
         private val EXCLUDED_AUDIO_SEGMENTS = listOf(
             "/call/", "/call recordings/", "/callrecordings/",
             "/voice/", "/voice recorder/", "/voicerecorder/",
             "/recordings/", "/record/", "/sounds/",
-            "/ringtones/", "/notifications/", "/alarms/", "/calllog/"
+            "/ringtones/", "/notifications/", "/alarms/", "/calllog/",
+            "통화", "녹음", "음성"
+        )
+
+        private val EXCLUDED_DIR_NAMES = setOf(
+            "android", "call", "call recordings", "callrecordings",
+            "voice", "voice recorder", "voicerecorder",
+            "recordings", "record", "sounds",
+            "ringtones", "notifications", "alarms", "calllog"
         )
 
         fun isExcludedAudioPath(path: String): Boolean {
             val low = path.replace('\\', '/').lowercase()
             return EXCLUDED_AUDIO_SEGMENTS.any { low.contains(it) }
         }
+
+        private fun isExcludedDir(dir: File): Boolean {
+            val n = dir.name.lowercase()
+            if (n.startsWith(".")) return true
+            if (n in EXCLUDED_DIR_NAMES) return true
+            return n.contains("통화") || n.contains("녹음") || n.contains("call") && n.contains("rec")
+        }
     }
 
     /**
      * 2단계 고속 스캔:
      * 1단계 — 문서(PDF·Word·PPT·Excel·HWP·TXT)를 먼저 빠르게 찾아 onPartial 로 즉시 표시
-     * 2단계 — 이미지(IMG) 및 오디오/동영상(A/V, 통화 녹음 제외)을 합쳐 전체 목록을 완성하고 디스크 캐시에 저장
+     * 2단계 — 이미지(IMG) 및 오디오/동영상(A/V, 통화 녹음 폴더 통째 제외)을 합쳐 전체 목록을 완성하고 디스크 캐시에 저장
      */
     fun scanDocumentsProgressive(onPartial: ((List<DocFile>) -> Unit)? = null): List<DocFile> {
         val result = LinkedHashMap<String, DocFile>()
         val docExts = DocFormat.entries.filter { it != DocFormat.IMG && !it.isMedia }.flatMap { it.extensions }
-        val mediaExts = DocFormat.entries.filter { it == DocFormat.IMG || it.isMedia }.flatMap { it.extensions }
+        val imgExts = DocFormat.IMG.extensions
 
         // 1단계: 문서 파일만 먼저 빠르게 조회 (사진·영상 수만 건을 기다리지 않음)
         try {
@@ -108,9 +124,13 @@ class FileRepository(private val context: Context) {
             onPartial(result.values.sortedByDescending { it.modified })
         }
 
-        // 2단계: 이미지 및 오디오/동영상 합류 (통화 녹음·알림음 자동 제외)
+        // 2단계: 이미지(MediaStore) + 오디오/동영상(Android 13+ MediaStore 누락 대비 직접 폴더 탐색, 통화 녹음 폴더 제외)
         try {
-            queryMediaStore(result, mediaExts)
+            queryMediaStore(result, imgExts)
+        } catch (_: Exception) {
+        }
+        try {
+            walkAvOnly(Environment.getExternalStorageDirectory(), 0, result)
         } catch (_: Exception) {
         }
         if (result.isEmpty()) {
@@ -122,6 +142,27 @@ class FileRepository(private val context: Context) {
         val finalDocs = result.values.sortedByDescending { it.modified }
         saveCachedDocuments(finalDocs)
         return finalDocs
+    }
+
+    /** 오디오/동영상 전용 초고속 스캔(통화 녹음·음성·Android 폴더는 진입 전 통째로 건너뜀) */
+    private fun walkAvOnly(dir: File, depth: Int, out: MutableMap<String, DocFile>) {
+        if (depth > 6) return
+        val files = dir.listFiles() ?: return
+        for (f in files) {
+            if (f.name.startsWith(".")) continue
+            if (f.isDirectory) {
+                if (isExcludedDir(f)) continue
+                walkAvOnly(f, depth + 1, out)
+            } else {
+                val fmt = DocFormat.fromName(f.name) ?: continue
+                if (!fmt.isMedia) continue
+                val path = f.absolutePath
+                if (fmt == DocFormat.AUDIO && isExcludedAudioPath(path)) continue
+                val len = f.length()
+                if (len <= 0L) continue
+                out[path] = DocFile(path, f.name, len, f.lastModified(), fmt)
+            }
+        }
     }
 
     fun scanDocuments(): List<DocFile> = scanDocumentsProgressive(null)
