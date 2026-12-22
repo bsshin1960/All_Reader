@@ -1,8 +1,37 @@
-All Reader
-Copyright (c) 2026 Shinbosung. All Rights Reserved.
+All Reader (com.bf.allreader)
+Copyright (c) 2026 BF Engineering (Shin Bosung). All Rights Reserved.
+Contact: bftechworks@gmail.com
 
-이 앱은 다음 공개 소프트웨어를 Apache License 2.0 에 따라 사용합니다.
-- TensorFlow Lite (Copyright The TensorFlow Authors)
-- ESRGAN 초해상도 모델 esrgan-tf2 (captain-pool, TensorFlow Hub) 의 TFLite 변환본
-  출처: https://tfhub.dev/captain-pool/esrgan-tf2/1
-Apache License 2.0 전문: https://www.apache.org/licenses/LICENSE-2.0
+본 앱은 아래의 오픈소스 소프트웨어 및 모델을 각 라이선스 조건(Apache License 2.0 / BSD-3-Clause)에 따라 사용합니다.
+(GPL 계열 라이선스는 사용하지 않습니다.)
+
+1. AndroidX & Material Components for Android
+   Copyright (c) The Android Open Source Project
+   License: Apache License 2.0
+
+2. AndroidX Media3 (ExoPlayer & UI)
+   Copyright (c) The Android Open Source Project
+   License: Apache License 2.0
+
+3. LiteRT (TensorFlow Lite)
+   Copyright (c) The TensorFlow Authors / Google LLC
+   License: Apache License 2.0
+
+4. Google ML Kit Text Recognition (Korean / Latin)
+   Copyright (c) Google LLC
+   Terms: Google ML Kit Terms of Service / Apache License 2.0
+
+5. Google Play Services Auth
+   Copyright (c) Google LLC
+   License: Android Software Development Kit License / Apache License 2.0
+
+6. PdfiumAndroid & PDFium
+   Copyright (c) PDFium Authors / Legere
+   License: Apache License 2.0 / BSD-3-Clause
+
+7. ESRGAN Super-Resolution Model (esrgan-tf2, TFLite conversion)
+   Source: https://tfhub.dev/captain-pool/esrgan-tf2/1 (captain-pool)
+   License: Apache License 2.0
+
+Apache License 2.0 전문:
+https://www.apache.org/licenses/LICENSE-2.0
