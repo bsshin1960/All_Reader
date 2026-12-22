@@ -38,7 +38,7 @@ class MediaPlayerActivity : AppCompatActivity() {
         const val EXTRA_PATH = "path"
         private val SPEEDS = floatArrayOf(0.5f, 0.8f, 1.0f, 1.25f, 1.5f, 2.0f)
         private const val MIN_VIDEO_ZOOM = 1.0f
-        private const val MAX_VIDEO_ZOOM = 3.0f
+        private const val MAX_VIDEO_ZOOM = 5.0f
     }
 
     private var player: ExoPlayer? = null
@@ -114,7 +114,7 @@ class MediaPlayerActivity : AppCompatActivity() {
             findViewById<TextView>(R.id.audioBadge).text =
                 displayName.substringAfterLast('.', "AUD").uppercase().take(4)
             findViewById<TextView>(R.id.audioTitle).text = displayName
-            findViewById<TextView>(R.id.audioSub).text = "오디오 재생 중 · 화면을 두 번 톡톡 치면 조작 메뉴"
+            findViewById<TextView>(R.id.audioSub).visibility = View.GONE
         }
 
         // 컨트롤러는 더블 탭으로만 열고 닫음
@@ -157,6 +157,21 @@ class MediaPlayerActivity : AppCompatActivity() {
 
     private fun setupTouchGestures() {
         val gestureDetector = GestureDetector(this, object : GestureDetector.SimpleOnGestureListener() {
+            override fun onSingleTapConfirmed(e: MotionEvent): Boolean {
+                if (!controlsVisible) {
+                    val p = player ?: return true
+                    if (p.isPlaying) {
+                        p.pause()
+                        showStatusBadge("일시 정지")
+                    } else {
+                        p.play()
+                        showStatusBadge("재생")
+                    }
+                    return true
+                }
+                return false
+            }
+
             override fun onDoubleTap(e: MotionEvent): Boolean {
                 setControlsVisible(!controlsVisible)
                 return true
@@ -222,10 +237,14 @@ class MediaPlayerActivity : AppCompatActivity() {
     }
 
     private fun showZoomBadge() {
-        zoomPill.text = "${(videoZoom * 100f).roundToInt()}%"
+        showStatusBadge("${(videoZoom * 100f).roundToInt()}%")
+    }
+
+    private fun showStatusBadge(text: String) {
+        zoomPill.text = text
         zoomPill.visibility = View.VISIBLE
         zoomPill.removeCallbacks(hideZoomPill)
-        zoomPill.postDelayed(hideZoomPill, 1200)
+        zoomPill.postDelayed(hideZoomPill, 900)
     }
 
     private fun setControlsVisible(show: Boolean) {
@@ -282,11 +301,6 @@ class MediaPlayerActivity : AppCompatActivity() {
                 }
 
                 override fun onIsPlayingChanged(isPlaying: Boolean) {
-                    if (isAudio) {
-                        findViewById<TextView>(R.id.audioSub).text =
-                            if (isPlaying) "오디오 재생 중 · 화면을 두 번 톡톡 치면 조작 메뉴"
-                            else "일시 정지됨 · 화면을 두 번 톡톡 치면 조작 메뉴"
-                    }
                 }
             })
             p.setMediaItem(MediaItem.fromUri(uri))
