@@ -78,6 +78,9 @@ class ViewerActivity : AppCompatActivity(), PdfDocumentView.Listener, TtsReader.
 
     private var fullScreen = false
     private var fullHintShown = false
+    private var imageHasText: Boolean? = null
+    private var siblingImages: List<File> = emptyList()
+    private var siblingIndex: Int = -1
     /** Word·Excel·PPT·HWP·TXT 를 바꿀 때 저장한 쪽별 글자 파일 */
     @Volatile private var pageTextFile: File? = null
     private var pageTexts: List<String>? = null
@@ -133,7 +136,7 @@ class ViewerActivity : AppCompatActivity(), PdfDocumentView.Listener, TtsReader.
                 if (findViewById<View>(R.id.textModeBox).visibility == View.VISIBLE) closeTextMode()
                 else if (pdfView.annotTool != 0) setAnnotMode(false)
                 else if (searchBar.visibility == View.VISIBLE) closeSearch()
-                else if (fullScreen) setFullScreen(false) else finish()
+                else finish()
             }
         })
 
@@ -165,7 +168,6 @@ class ViewerActivity : AppCompatActivity(), PdfDocumentView.Listener, TtsReader.
         findViewById<View>(R.id.btnTts).setOnClickListener { toggleTts() }
         findViewById<View>(R.id.btnText).setOnClickListener { openTextMode() }
         setupV17()
-        findViewById<View>(R.id.btnAi).setOnClickListener { toggleAi() }
 
         searchBar = findViewById(R.id.searchBar)
         searchInput = findViewById(R.id.searchInput)
@@ -187,6 +189,7 @@ class ViewerActivity : AppCompatActivity(), PdfDocumentView.Listener, TtsReader.
         pagePill.setOnClickListener { askPage() }
 
         pdfView.listener = this
+        setFullScreen(true)
         loadDocument()
     }
 
@@ -226,9 +229,19 @@ class ViewerActivity : AppCompatActivity(), PdfDocumentView.Listener, TtsReader.
                     return@Thread
                 }
                 if (fmt == DocFormat.IMG && src.file != null) {
-                    // 그림: PDF 로 바꾸지 않고 원본에서 바로 부분 읽기
+                    // 그림: 같은 폴더의 이미지 목록을 수집해 슬라이드 전환 지원
                     val f = src.file
-                    runOnUiThread { if (!isDestroyed) pdfView.openImage(f) }
+                    val siblings = f.parentFile?.listFiles()
+                        ?.filter { it.isFile && DocFormat.fromName(it.name) == DocFormat.IMG }
+                        ?.sortedByDescending { it.lastModified() }
+                        ?: listOf(f)
+                    val idx = siblings.indexOfFirst { it.absolutePath == f.absolutePath }
+                    runOnUiThread {
+                        if (isDestroyed) return@runOnUiThread
+                        siblingImages = siblings
+                        siblingIndex = idx
+                        pdfView.openImage(f)
+                    }
                     return@Thread
                 }
                 val fd: ParcelFileDescriptor = src.fd ?: run {
@@ -370,8 +383,9 @@ class ViewerActivity : AppCompatActivity(), PdfDocumentView.Listener, TtsReader.
         super.onConfigurationChanged(newConfig)
         applyCompact()
         applySpread()
-        val land = newConfig.orientation == Configuration.ORIENTATION_LANDSCAPE
-        setFullScreen(land)
+        // 가로 ↔ 세로 회전 시 항상 전체 화면 + 화면 폭 가득 맞춤으로 초기화
+        setFullScreen(true)
+        pdfView.post { pdfView.resetZoomToFullWidth() }
     }
 
     /**
@@ -407,12 +421,60 @@ class ViewerActivity : AppCompatActivity(), PdfDocumentView.Listener, TtsReader.
         (g.getChildAt(1) as? TextView)?.setTextColor(c)
     }
 
+    /** 이미지에 의미 있는 글자(10자 이상)가 포함되어 있는지 오프라인 OCR로 판별(결과 캐시) */
+    private fun checkImageHasText(done: (Boolean) -> Unit) {
+        imageHasText?.let { done(it); return }
+        ocrCache[0]?.let { cached ->
+            val has = cached.count { it.isLetterOrDigit() } >= 10
+            imageHasText = has
+            done(has)
+            return
+        }
+        pdfView.renderForOcr(0) { bmp ->
+            if (bmp == null || isDestroyed) {
+                done(false)
+                return@renderForOcr
+            }
+            OcrEngine.recognize(bmp) { ocrText ->
+                if (isDestroyed) return@recognize
+                val text = ocrText ?: ""
+                ocrCache[0] = text
+                val has = text.count { it.isLetterOrDigit() } >= 10
+                imageHasText = has
+                done(has)
+            }
+        }
+    }
+
     private fun toggleNight() {
-        pdfView.night = !pdfView.night
-        Prefs.setNight(this, pdfView.night)
-        tintButton(R.id.btnNight, pdfView.night)
+        val next = !pdfView.night
+        Prefs.setNight(this, next)
+        tintButton(R.id.btnNight, next)
         applyCompact()
-        Ui.toast(this, if (pdfView.night) "야간 모드를 켰습니다." else "야간 모드를 껐습니다.")
+        if (!next) {
+            pdfView.nightInvert = true
+            pdfView.night = false
+            Ui.toast(this, "야간 모드를 껐습니다.")
+            return
+        }
+        if (!pdfView.isImage) {
+            pdfView.nightInvert = true
+            pdfView.night = true
+            Ui.toast(this, "야간 모드를 켰습니다.")
+            return
+        }
+        // 이미지 파일: 글자가 있는 이미지만 반전하고, 인물·풍경 사진은 원본 색상 유지
+        pdfView.nightInvert = false
+        pdfView.night = true
+        checkImageHasText { hasText ->
+            if (isDestroyed || !pdfView.night) return@checkImageHasText
+            pdfView.nightInvert = hasText
+            Ui.toast(
+                this,
+                if (hasText) "야간 모드를 켰습니다."
+                else "인물·풍경 사진은 원본 색상을 유지합니다."
+            )
+        }
     }
 
     fun toggleZoomLock() {
@@ -644,20 +706,26 @@ class ViewerActivity : AppCompatActivity(), PdfDocumentView.Listener, TtsReader.
 
     // ---------- PdfDocumentView.Listener ----------
 
-    private fun toggleAi() {
-        if (!pdfView.aiEnabled) {
-            OldPhone.aiProblem(this)?.let { msg ->
-                AlertDialog.Builder(this).setTitle("AI 선명하게를 쓸 수 없습니다").setMessage(msg)
-                    .setPositiveButton("확인", null).show()
-                return
-            }
+    override fun onImageSlide(dir: Int): Boolean {
+        if (siblingImages.size <= 1 || siblingIndex < 0) {
+            Ui.toast(this, "이 폴더에 다른 이미지가 없습니다.")
+            return false
         }
-        pdfView.aiEnabled = !pdfView.aiEnabled
-        tintButton(R.id.btnAi, pdfView.aiEnabled)
-        Ui.toast(
-            this, if (pdfView.aiEnabled) "AI 선명하게: 원본보다 크게 확대하면 AI가 다시 그립니다(인터넷 사용 안 함)"
-            else "AI 선명하게를 껐습니다"
-        )
+        val next = siblingIndex + dir
+        if (next !in siblingImages.indices) {
+            Ui.toast(this, if (dir > 0) "마지막 이미지입니다." else "첫 번째 이미지입니다.")
+            return false
+        }
+        siblingIndex = next
+        val nextFile = siblingImages[next]
+        docName = nextFile.name
+        docSize = nextFile.length()
+        docKey = "${nextFile.absolutePath}|$docSize"
+        toolbar.title = docName
+        imageHasText = null
+        ocrCache.clear()
+        pdfView.openImage(nextFile)
+        return true
     }
 
     override fun onAiStatus(msg: String?) {
@@ -1072,7 +1140,7 @@ class ViewerActivity : AppCompatActivity(), PdfDocumentView.Listener, TtsReader.
     }
 
     private fun toggleSlide() {
-        if (pdfView.isImage || pageTotal == 0) return
+        if (pageTotal == 0) return
         pdfView.slideMode = !pdfView.slideMode
         if (format != DocFormat.PPT) Prefs.setSlide(this, pdfView.slideMode)
         tintButton(R.id.btnSlide, pdfView.slideMode)
@@ -1080,11 +1148,14 @@ class ViewerActivity : AppCompatActivity(), PdfDocumentView.Listener, TtsReader.
         tintButton(R.id.btnTts, false)
         if (docKey.isNotEmpty()) pdfView.annot = AnnotStore.load(this, docKey)
         toolbar.menu.findItem(R.id.action_slide)?.isChecked = pdfView.slideMode
-        val land = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
-        if (land) setFullScreen(true)
+        setFullScreen(true)
         Ui.toast(
-            this, if (pdfView.slideMode) "슬라이드: 좌우로 밀면 이어서 넘어갑니다."
-            else "이어 보기로 바꿨습니다."
+            this, when {
+                pdfView.isImage && pdfView.slideMode -> "이미지 슬라이드: 좌우로 밀면 같은 폴더의 사진이 넘어갑니다."
+                pdfView.isImage -> "이미지 슬라이드를 껐습니다."
+                pdfView.slideMode -> "슬라이드: 좌우로 밀면 이어서 넘어갑니다."
+                else -> "이어 보기로 바꿨습니다."
+            }
         )
     }
 
@@ -1221,11 +1292,10 @@ class ViewerActivity : AppCompatActivity(), PdfDocumentView.Listener, TtsReader.
 
     override fun onLoaded(pageCount: Int) {
         pageTotal = pageCount
-        // PPT 는 처음부터 슬라이드로, 그 밖에는 마지막으로 고른 방식
-        if (!pdfView.isImage) {
-            pdfView.slideMode = format == DocFormat.PPT || Prefs.slide(this)
-            applySpread()
-        } else findViewById<View>(R.id.btnSlide).visibility = View.GONE
+        // PPT 는 처음부터 슬라이드로, 그 밖에는 마지막으로 고른 방식 (이미지도 슬라이드 지원)
+        pdfView.slideMode = format == DocFormat.PPT || Prefs.slide(this)
+        if (!pdfView.isImage) applySpread()
+        findViewById<View>(R.id.btnSlide).visibility = View.VISIBLE
         tintButton(R.id.btnSlide, pdfView.slideMode)
         tintButton(R.id.btnText, false)
         tintButton(R.id.btnTts, false)
@@ -1233,22 +1303,29 @@ class ViewerActivity : AppCompatActivity(), PdfDocumentView.Listener, TtsReader.
         toolbar.menu.findItem(R.id.action_slide)?.isChecked = pdfView.slideMode
         toolbar.menu.findItem(R.id.action_spread)?.isChecked = Prefs.spread(this)
         setupSheetTabs()
-        if (resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) {
-            setFullScreen(true)
-        }
-        for (id in intArrayOf(R.id.action_toc, R.id.action_thumbs, R.id.action_slide, R.id.action_spread))
+        // 세로·가로 구분 없이 파일을 열면 기본이 전체 화면
+        setFullScreen(true)
+        for (id in intArrayOf(R.id.action_toc, R.id.action_thumbs, R.id.action_spread))
             toolbar.menu.findItem(id)?.isVisible = !pdfView.isImage
+        toolbar.menu.findItem(R.id.action_slide)?.isVisible = true
         loadingBox.visibility = View.GONE
         toolbar.subtitle = null
         if (pdfView.isImage) {
-            findViewById<View>(R.id.btnAi).visibility = View.VISIBLE
-            pdfView.aiEnabled = Prefs.ai(this)
-            tintButton(R.id.btnAi, pdfView.aiEnabled)
+            pdfView.aiEnabled = false
+            if (siblingImages.size > 1 && siblingIndex >= 0) {
+                pagePill.text = "${siblingIndex + 1} / ${siblingImages.size}"
+                pagePill.visibility = View.VISIBLE
+            }
+            if (pdfView.night) {
+                pdfView.nightInvert = false
+                checkImageHasText { hasText ->
+                    if (!isDestroyed && pdfView.night) pdfView.nightInvert = hasText
+                }
+            }
         }
         if (Prefs.resume(this)) {
-            Prefs.lastPos(this, docKey)?.let { (pg, z) ->
-                if (pg in 1 until pageCount || z != 1f) {
-                    pdfView.setZoomCentered(z)
+            Prefs.lastPos(this, docKey)?.let { (pg, _) ->
+                if (pg in 1 until pageCount) {
                     pdfView.goToPage(pg)
                 }
             }

@@ -50,6 +50,8 @@ class PdfDocumentView @JvmOverloads constructor(
         fun onError(message: String)
         /** 두 번 눌렀을 때(전체 화면 전환) */
         fun onDoubleTap() {}
+        /** 이미지 슬라이드 모드에서 좌우로 넘길 때(dir: +1 다음, -1 이전) */
+        fun onImageSlide(dir: Int): Boolean = false
         /** 길게 눌렀을 때(글자 복사), page = 누른 쪽 번호(0부터) */
         fun onLongPress(page: Int) {}
         /** AI 선명하게 진행 상태(null = 숨김) */
@@ -77,26 +79,38 @@ class PdfDocumentView @JvmOverloads constructor(
 
     var listener: Listener? = null
 
-    /** 야간 모드: 쪽 색을 반전해 어둡게 보여 준다. */
+    /** 야간 모드: 쪽 색을 반전해 어둡게 보여 준다. (nightInvert=false면 배경만 어둡게, 이미지 원본 유지) */
     var night = false
         set(v) {
             field = v
-            val f = if (v) ColorMatrixColorFilter(
-                ColorMatrix(
-                    floatArrayOf(
-                        -0.87f, 0f, 0f, 0f, 235f,
-                        0f, -0.87f, 0f, 0f, 235f,
-                        0f, 0f, -0.87f, 0f, 235f,
-                        0f, 0f, 0f, 1f, 0f
-                    )
-                )
-            ) else null
-            bmpPaint.colorFilter = f
-            pagePaint.color = if (v) 0xFF141414.toInt() else Color.WHITE
-            borderPaint.color = if (v) 0xFF3A3A3A.toInt() else 0xFFC9D3E2.toInt()
-            setBackgroundColor(if (v) 0xFF000000.toInt() else context.getColor(R.color.viewer_bg))
-            invalidate()
+            applyNightPaint()
         }
+
+    var nightInvert = true
+        set(v) {
+            if (field == v) return
+            field = v
+            applyNightPaint()
+        }
+
+    private fun applyNightPaint() {
+        val v = night
+        val f = if (v && nightInvert) ColorMatrixColorFilter(
+            ColorMatrix(
+                floatArrayOf(
+                    -0.87f, 0f, 0f, 0f, 235f,
+                    0f, -0.87f, 0f, 0f, 235f,
+                    0f, 0f, -0.87f, 0f, 235f,
+                    0f, 0f, 0f, 1f, 0f
+                )
+            )
+        ) else null
+        bmpPaint.colorFilter = f
+        pagePaint.color = if (v) 0xFF141414.toInt() else Color.WHITE
+        borderPaint.color = if (v) 0xFF3A3A3A.toInt() else 0xFFC9D3E2.toInt()
+        setBackgroundColor(if (v) 0xFF000000.toInt() else context.getColor(R.color.viewer_bg))
+        invalidate()
+    }
 
     /** 확대 고정: 두 손가락 확대·축소를 막는다(확대 단추로는 바꿀 수 있음). */
     var zoomLocked = false
@@ -237,8 +251,8 @@ class PdfDocumentView @JvmOverloads constructor(
     private val scroller = OverScroller(context)
     private var zoomAnimator: ValueAnimator? = null
 
-    private fun minZoom(): Float = if (slideMode) 1f else MIN_ZOOM
-    private fun atFit(): Boolean = zoom <= 1.02f
+    private fun minZoom(): Float = if (slideMode && !isImage) 1f else MIN_ZOOM
+    private fun atFit(): Boolean = if (isImage) zoom <= imageFillZoom() + 0.05f else zoom <= 1.02f
 
     private val scaleDetector = ScaleGestureDetector(
         context,
@@ -391,7 +405,9 @@ class PdfDocumentView @JvmOverloads constructor(
             if (released) return@post
             pageW = w
             pageH = h
+            rubberX = 0f
             computeLayout()
+            if (isImage) applyImageFillCenter()
             listener?.onLoaded(n)
             listener?.onZoomChanged(zoom)
             updateCurrentPage(true)
@@ -426,6 +442,12 @@ class PdfDocumentView @JvmOverloads constructor(
 
     private fun relayout() {
         if (pageW.isEmpty() || width <= 0) return
+        if (isImage) {
+            rubberX = 0f
+            computeLayout()
+            applyImageFillCenter()
+            return
+        }
         val page = currentPage
         zoom = max(zoom, minZoom())
         if (slideMode) zoom = 1f
@@ -447,6 +469,23 @@ class PdfDocumentView @JvmOverloads constructor(
         val W = width.toFloat()
         slotH = height.toFloat()
         val isLand = width > height
+        if (isImage && n == 1) {
+            // 이미지: 여백 없이 화면 폭 기준 기본 크기 계산(실제 표시 배율은 imageFillZoom으로 화면 가득 채움)
+            val fitWidthH = W * pageH[0] / pageW[0]
+            rowFirst[0] = 0
+            rowTop[0] = 0.0
+            rowH[0] = fitWidthH
+            pageRow[0] = 0
+            baseW[0] = W
+            baseH[0] = fitWidthH
+            baseX[0] = 0f
+            baseTop[0] = 0.0
+            totalBaseH = fitWidthH.toDouble()
+            tileCache.evictAll()
+            thumbCache.evictAll()
+            clampScroll()
+            return
+        }
         var y = if (slideMode) 0.0 else gap.toDouble()
         for (r in 0 until rows) {
             val a = r * per
@@ -580,6 +619,43 @@ class PdfDocumentView @JvmOverloads constructor(
 
     fun setZoomCentered(z: Float) = zoomAt(z, width / 2f, height / 2f)
 
+    /** 이미지가 세로/가로 어느 방향에서든 여백 없이 화면 가득 차는 기본 배율 */
+    private fun imageFillZoom(): Float {
+        if (!isImage || baseH.isEmpty() || width <= 0 || height <= 0) return 1f
+        val bh = baseH[0]
+        return if (bh > 0f && bh < height) (height.toFloat() / bh).coerceIn(1f, MAX_ZOOM) else 1f
+    }
+
+    /** 이미지를 화면 가득 채움 + 정중앙 정렬 */
+    private fun applyImageFillCenter() {
+        if (!isImage || baseH.isEmpty() || width <= 0 || height <= 0) return
+        zoom = imageFillZoom()
+        sx = max(0.0, (contentW() - width) / 2.0)
+        sy = max(0.0, (contentH() - height) / 2.0)
+        clampScroll()
+        listener?.onZoomChanged(zoom)
+        invalidate()
+    }
+
+    /** 화면 회전 시 이전 줌/작은 화면 상태를 초기화하고 새 화면에 가득 맞춤 */
+    fun resetZoomToFullWidth() {
+        zoomAnimator?.cancel()
+        if (pageW.isEmpty() || width <= 0) {
+            zoom = 1f
+            invalidate()
+            return
+        }
+        if (isImage) {
+            computeLayout()
+            applyImageFillCenter()
+        } else {
+            zoom = 1f
+            val page = currentPage
+            computeLayout()
+            goToPage(page)
+        }
+    }
+
     fun animateZoomCentered(z: Float) = animateZoom(z, width / 2f, height / 2f)
 
     fun beginLiveZoom() {
@@ -630,9 +706,14 @@ class PdfDocumentView @JvmOverloads constructor(
         invalidate()
     }
 
-    /** 슬라이드: 다음(+1)·이전(-1) 구간(또는 다음·이전 쪽)으로 넘긴다. 넘길 구간이 없으면 false */
+    /** 슬라이드: 다음(+1)·이전(-1) 구간(또는 다음·이전 쪽/이미지)으로 넘긴다. 넘길 구간이 없으면 false */
     fun slideBy(dir: Int): Boolean {
         if (!slideMode || rowFirst.isEmpty()) return false
+        if (isImage) {
+            val moved = listener?.onImageSlide(dir) ?: false
+            if (!moved) animateRubber(0f, null)
+            return moved
+        }
         val r = currentRow.coerceIn(0, rowFirst.size - 1)
         val curStops = slideStops(r)
         val nextRow: Int
@@ -812,6 +893,11 @@ class PdfDocumentView @JvmOverloads constructor(
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
         if (pageW.isEmpty()) return
+        if (isImage && (w != layoutWidth || h != layoutHeight)) {
+            computeLayout()
+            applyImageFillCenter()
+            return
+        }
         val page = currentPage
         if (w != layoutWidth || (slideMode && h != layoutHeight)) {
             computeLayout()

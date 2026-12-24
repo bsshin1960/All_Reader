@@ -2,6 +2,7 @@ package com.bf.allreader
 
 import android.content.Context
 import android.content.Intent
+import android.content.res.Configuration
 import android.net.Uri
 import android.os.Bundle
 import android.provider.OpenableColumns
@@ -20,6 +21,7 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
 import com.google.android.material.appbar.MaterialToolbar
 import java.io.File
@@ -38,7 +40,7 @@ class MediaPlayerActivity : AppCompatActivity() {
     companion object {
         const val EXTRA_PATH = "path"
         private val SPEEDS = floatArrayOf(0.5f, 0.8f, 1.0f, 1.25f, 1.5f, 2.0f)
-        private const val MIN_VIDEO_ZOOM = 1.0f
+        private const val MIN_VIDEO_ZOOM = 0.5f
         private const val MAX_VIDEO_ZOOM = 10.0f
     }
 
@@ -113,6 +115,9 @@ class MediaPlayerActivity : AppCompatActivity() {
         if (isAudio) {
             audioOverlay.visibility = View.VISIBLE
             findViewById<TextView>(R.id.audioTitle).text = displayName
+        } else {
+            // 비디오는 세로·가로 모두 기본 상하 화면 가득 채움(ZOOM)
+            playerView.resizeMode = AspectRatioFrameLayout.RESIZE_MODE_ZOOM
         }
 
         // 컨트롤러는 더블 탭으로만 열고 닫음
@@ -234,8 +239,11 @@ class MediaPlayerActivity : AppCompatActivity() {
             p = p.parent
         }
 
-        if (videoZoom <= 1.01f) {
+        if (videoZoom in 0.98f..1.02f) {
             videoZoom = 1.0f
+            panX = 0f
+            panY = 0f
+        } else if (videoZoom < 0.98f) {
             panX = 0f
             panY = 0f
         } else {
@@ -250,6 +258,19 @@ class MediaPlayerActivity : AppCompatActivity() {
         target.scaleY = videoZoom
         target.translationX = panX
         target.translationY = panY
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        if (!isAudio) {
+            // 가로 ↔ 세로 회전 시 항상 전체 화면 + 상하 화면 가득 채움 기본 상태로 리셋
+            videoZoom = 1.0f
+            panX = 0f
+            panY = 0f
+            playerView.resizeMode = AspectRatioFrameLayout.RESIZE_MODE_ZOOM
+            setControlsVisible(false)
+            playerView.post { applyVideoZoomTransform() }
+        }
     }
 
     private fun showZoomBadge() {

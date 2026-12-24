@@ -371,7 +371,7 @@
             <ImageView
                 android:layout_width="24dp"
                 android:layout_height="24dp"
-                android:contentDescription="큰 글씨"
+                android:contentDescription="OCR"
                 android:src="@drawable/ic_text"
                 app:tint="@color/gray" />
 
@@ -385,7 +385,7 @@
                 app:autoSizeTextType="uniform"
                 app:autoSizeMinTextSize="8sp"
                 app:autoSizeMaxTextSize="12sp"
-                android:text="큰 글씨"
+                android:text="OCR"
                 android:textColor="@color/gray"
                 android:textSize="12sp" />
         </LinearLayout>
@@ -483,39 +483,6 @@
                 app:autoSizeMaxTextSize="12sp"
                 android:text="읽어주기"
                 android:textColor="@color/gray"
-                android:textSize="12sp" />
-        </LinearLayout>
-        <LinearLayout
-            android:id="@+id/btnAi"
-            android:visibility="gone"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:background="?attr/selectableItemBackground"
-            android:gravity="center"
-            android:orientation="vertical"
-            android:paddingTop="6dp"
-            android:paddingBottom="6dp">
-
-            <ImageView
-                android:layout_width="24dp"
-                android:layout_height="24dp"
-                android:contentDescription="AI 선명하게"
-                android:src="@drawable/ic_ai"
-                app:tint="?attr/colorPrimary" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:gravity="center"
-                android:maxLines="1"
-                android:ellipsize="end"
-                app:autoSizeTextType="uniform"
-                app:autoSizeMinTextSize="8sp"
-                app:autoSizeMaxTextSize="12sp"
-                android:text="AI 선명"
-                android:textColor="?attr/colorPrimary"
                 android:textSize="12sp" />
         </LinearLayout>
     </LinearLayout>
