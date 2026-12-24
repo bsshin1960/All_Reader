@@ -29,7 +29,7 @@ enum class DocFormat(
     WORD("Word", "DOC", 0xFF2F6FED.toInt(), listOf("doc", "docx"), true, "v1.1", "WORD"),
     PPT("PPT", "PPT", 0xFFF26B21.toInt(), listOf("ppt", "pptx"), true, "v1.1", "PPT"),
     EXCEL("Excel", "XLS", 0xFF1E9E5A.toInt(), listOf("xls", "xlsx"), true, "v1.1", "EXCEL"),
-    HWP("HWP", "HWP", 0xFF1BA1D6.toInt(), listOf("hwp", "hwpx", "odt", "jtd", "wps", "ofd"), true, "v0.95", "HWP"),
+    HWP("HWP", "HWP", 0xFF1BA1D6.toInt(), listOf("hwp", "hwpx", "odt", "jtd", "wps", "ofd"), true, "v0.94", "HWP"),
     TXT("텍스트", "TXT", 0xFF5B6475.toInt(), listOf("txt"), true, "v1.2", "TXT"),
     IMG("이미지", "IMG", 0xFF8E44AD.toInt(), listOf("jpg", "jpeg", "png", "gif", "bmp", "webp"), true, "v1.2", "IMG"),
     AUDIO("오디오", "AUD", 0xFF00897B.toInt(), listOf("mp3", "m4a", "wav", "flac", "ogg"), true, "v0.93", "AUDIO"),

@@ -9,7 +9,7 @@ import java.util.Locale
 import java.util.zip.ZipFile
 
 /**
- * 글로벌 확장 문서 오프라인 자체 파서 (v0.95):
+ * 글로벌 확장 문서 오프라인 자체 파서 (v0.94):
  * - OdtParser : LibreOffice / OpenDocument (.odt, ZIP + content.xml)
  * - OfdParser : 중국 국가표준 전자문서 (.ofd, ZIP + OFD.xml / Pages/Page_N/Content.xml)
  * - WpsParser : Kingsoft WPS Writer (.wps, OOXML/ZIP 또는 OLE2)
