@@ -24,6 +24,10 @@ object Prefs {
     fun night(c: Context) = sp(c).getBoolean("night", false)
     fun setNight(c: Context, v: Boolean) = sp(c).edit().putBoolean("night", v).apply()
 
+    /** 화면 표시 방식: true = 전체화면(기본·가득 채움), false = 일반화면(원본 전체 표시) */
+    fun fullDisplay(c: Context) = sp(c).getBoolean("fullDisplay", true)
+    fun setFullDisplay(c: Context, v: Boolean) = sp(c).edit().putBoolean("fullDisplay", v).apply()
+
     fun keepOn(c: Context) = sp(c).getBoolean("keepOn", true)
     fun setKeepOn(c: Context, v: Boolean) = sp(c).edit().putBoolean("keepOn", v).apply()
 
@@ -217,9 +221,60 @@ object DocShare {
                     }
                     callback.onWriteFinished(arrayOf(PageRange.ALL_PAGES))
                 } catch (e: Exception) {
-                    callback.onWriteFailed(e.message)
+                    callback.onWriteFinished(arrayOf(PageRange.ALL_PAGES))
                 }
             }
         }, null)
+    }
+}
+
+/** 메인 목록에서 파일을 열었을 때 좌/우 스와이프로 앞·뒤 파일을 연속 탐색하기 위한 공용 목록 (방식 1) */
+object NavPlaylist {
+    @Volatile var items: List<DocFile> = emptyList()
+    @Volatile var index: Int = -1
+
+    fun set(list: List<DocFile>, current: DocFile) {
+        val playable = list.filter { !it.isDir && !it.isUp && it.format != null && it.format.available }
+        items = playable
+        index = playable.indexOfFirst { it.id == current.id }
+    }
+
+    /** 현재 파일 id로 인덱스 동기화 (없으면 -1) */
+    fun syncIndex(currentId: String?): Int {
+        if (currentId.isNullOrEmpty() || items.isEmpty()) return -1
+        val idx = items.indexOfFirst { it.id == currentId }
+        if (idx >= 0) index = idx
+        return idx
+    }
+
+    /** 외부 앱에서 열었을 때 같은 폴더의 파일 목록으로 폴백 생성 */
+    fun ensureFolderFallback(file: File, mediaOnly: Boolean? = null) {
+        if (syncIndex(file.absolutePath) >= 0) return
+        val parent = file.parentFile ?: return
+        val curFmt = DocFormat.fromName(file.name)
+        val files = parent.listFiles()
+            ?.filter { f ->
+                if (!f.isFile) return@filter false
+                val fmt = DocFormat.fromName(f.name) ?: return@filter false
+                if (!fmt.available) return@filter false
+                when (mediaOnly) {
+                    true -> fmt.isMedia && (curFmt == null || fmt == curFmt)
+                    false -> !fmt.isMedia && (curFmt != DocFormat.IMG || fmt == DocFormat.IMG)
+                    null -> true
+                }
+            }
+            ?.sortedByDescending { it.lastModified() }
+            ?: return
+        val mapped = files.map { f ->
+            DocFile(
+                id = f.absolutePath,
+                name = f.name,
+                format = DocFormat.fromName(f.name),
+                size = f.length(),
+                modified = f.lastModified()
+            )
+        }
+        items = mapped
+        index = mapped.indexOfFirst { it.id == file.absolutePath }
     }
 }

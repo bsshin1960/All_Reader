@@ -50,8 +50,8 @@ class PdfDocumentView @JvmOverloads constructor(
         fun onError(message: String)
         /** 두 번 눌렀을 때(전체 화면 전환) */
         fun onDoubleTap() {}
-        /** 이미지 슬라이드 모드에서 좌우로 넘길 때(dir: +1 다음, -1 이전) */
-        fun onImageSlide(dir: Int): Boolean = false
+        /** 좌우 스와이프로 앞·뒤 파일로 넘어갈 때(dir: +1 다음 파일, -1 이전 파일) */
+        fun onFileSlide(dir: Int): Boolean = false
         /** 길게 눌렀을 때(글자 복사), page = 누른 쪽 번호(0부터) */
         fun onLongPress(page: Int) {}
         /** AI 선명하게 진행 상태(null = 숨김) */
@@ -111,6 +111,9 @@ class PdfDocumentView @JvmOverloads constructor(
         setBackgroundColor(if (v) 0xFF000000.toInt() else context.getColor(R.color.viewer_bg))
         invalidate()
     }
+
+    /** 화면 표시 방식: true = 전체화면(화면 가득 채움), false = 일반화면(원본 전체가 잘리지 않고 다 보임) */
+    var fullDisplay: Boolean = true
 
     /** 확대 고정: 두 손가락 확대·축소를 막는다(확대 단추로는 바꿀 수 있음). */
     var zoomLocked = false
@@ -251,8 +254,12 @@ class PdfDocumentView @JvmOverloads constructor(
     private val scroller = OverScroller(context)
     private var zoomAnimator: ValueAnimator? = null
 
-    private fun minZoom(): Float = if (slideMode && !isImage) 1f else MIN_ZOOM
-    private fun atFit(): Boolean = if (isImage) zoom <= imageFillZoom() + 0.05f else zoom <= 1.02f
+    private fun minZoom(): Float = when {
+        isImage -> min(MIN_ZOOM, imageDefaultZoom())
+        slideMode -> 1f
+        else -> MIN_ZOOM
+    }
+    private fun atFit(): Boolean = if (isImage) zoom <= imageDefaultZoom() + 0.05f else zoom <= 1.02f
 
     private val scaleDetector = ScaleGestureDetector(
         context,
@@ -313,6 +320,12 @@ class PdfDocumentView @JvmOverloads constructor(
                 if (slideMode && atFit()) {
                     if (abs(velocityX) > abs(velocityY) && abs(velocityX) > 600f) flingDir = if (velocityX < 0) 1 else -1
                     return true
+                }
+                if (!slideMode && (isImage || maxScrollX() <= 0.0) && atFit()) {
+                    if (abs(velocityX) > abs(velocityY) * 1.4f && abs(velocityX) > 900f) {
+                        flingDir = if (velocityX < 0) 1 else -1
+                        return true
+                    }
                 }
                 scroller.fling(
                     sx.toInt(), sy.toInt(), (-velocityX).toInt(), (-velocityY).toInt(),
@@ -495,10 +508,13 @@ class PdfDocumentView @JvmOverloads constructor(
             for (i in a until b) aspect += pageW[i] / pageH[i]
             val cnt = b - a
             val fitWidthH = W * pageH[a] / pageW[a]
-            val tallSlideInLand = slideMode && isLand && per == 1 && fitWidthH > slotH * 1.15f
+            val tallSlideInLand = fullDisplay && slideMode && isLand && per == 1 && fitWidthH > slotH * 1.15f
             val h: Float
-            if (tallSlideInLand) {
-                // 가로 모드에서 세로로 긴 문서(A4 PDF/PPT 등): 화면 가로 폭에 꽉 차게 크게 표시
+            if (!fullDisplay && per == 1) {
+                // 일반화면: 가로·세로 모두 한 페이지 전체가 잘리지 않고 한 화면에 온전히 보이도록 맞춤
+                h = min(fitWidthH, max(120f, slotH - gap * 2))
+            } else if (tallSlideInLand) {
+                // 전체화면 가로 모드에서 세로로 긴 문서(A4 PDF/PPT 등): 화면 가로 폭에 꽉 차게 크게 표시
                 h = fitWidthH
             } else if (slideMode) {
                 h = min((W - gap * (cnt + 1)) / aspect, slotH - gap * 2)
@@ -510,7 +526,7 @@ class PdfDocumentView @JvmOverloads constructor(
             var rowW = 0f
             for (i in a until b) rowW += h * pageW[i] / pageH[i]
             rowW += gap * (cnt - 1)
-            val xStart = if (per == 1 && (!slideMode || tallSlideInLand)) 0f else (W - rowW) / 2f
+            val xStart = if (fullDisplay && per == 1 && (!slideMode || tallSlideInLand)) 0f else (W - rowW) / 2f
             val top = if (slideMode && !tallSlideInLand) y + (slotH - h) / 2.0 else y
             val rHeight = if (slideMode && !tallSlideInLand) slotH else h
             rowTop[r] = y
@@ -619,17 +635,22 @@ class PdfDocumentView @JvmOverloads constructor(
 
     fun setZoomCentered(z: Float) = zoomAt(z, width / 2f, height / 2f)
 
-    /** 이미지가 세로/가로 어느 방향에서든 여백 없이 화면 가득 차는 기본 배율 */
-    private fun imageFillZoom(): Float {
+    /** 이미지의 기본 배율: 전체화면이면 화면 가득 채움, 일반화면이면 전체 원본이 잘리지 않게 맞춤 */
+    private fun imageDefaultZoom(): Float {
         if (!isImage || baseH.isEmpty() || width <= 0 || height <= 0) return 1f
         val bh = baseH[0]
-        return if (bh > 0f && bh < height) (height.toFloat() / bh).coerceIn(1f, MAX_ZOOM) else 1f
+        if (bh <= 0f) return 1f
+        return if (fullDisplay) {
+            if (bh < height) (height.toFloat() / bh).coerceIn(1f, MAX_ZOOM) else 1f
+        } else {
+            if (bh > height) (height.toFloat() / bh).coerceIn(0.2f, 1f) else 1f
+        }
     }
 
-    /** 이미지를 화면 가득 채움 + 정중앙 정렬 */
+    /** 이미지를 설정(전체화면/일반화면)에 맞게 기본 배율 + 정중앙 정렬 */
     private fun applyImageFillCenter() {
         if (!isImage || baseH.isEmpty() || width <= 0 || height <= 0) return
-        zoom = imageFillZoom()
+        zoom = imageDefaultZoom()
         sx = max(0.0, (contentW() - width) / 2.0)
         sy = max(0.0, (contentH() - height) / 2.0)
         clampScroll()
@@ -706,11 +727,11 @@ class PdfDocumentView @JvmOverloads constructor(
         invalidate()
     }
 
-    /** 슬라이드: 다음(+1)·이전(-1) 구간(또는 다음·이전 쪽/이미지)으로 넘긴다. 넘길 구간이 없으면 false */
+    /** 슬라이드: 다음(+1)·이전(-1) 구간(또는 다음·이전 쪽/파일)으로 넘긴다. 넘길 구간이 없으면 앞/뒤 파일로 전환 */
     fun slideBy(dir: Int): Boolean {
         if (!slideMode || rowFirst.isEmpty()) return false
         if (isImage) {
-            val moved = listener?.onImageSlide(dir) ?: false
+            val moved = listener?.onFileSlide(dir) ?: false
             if (!moved) animateRubber(0f, null)
             return moved
         }
@@ -730,8 +751,9 @@ class PdfDocumentView @JvmOverloads constructor(
                 nextStop = 0
                 nextSy = slideStops(nextRow)[0]
             } else {
-                animateRubber(0f, null)
-                return false
+                val moved = listener?.onFileSlide(1) ?: false
+                if (!moved) animateRubber(0f, null)
+                return moved
             }
         } else {
             if (currentStop > 0) {
@@ -744,8 +766,9 @@ class PdfDocumentView @JvmOverloads constructor(
                 nextStop = prevStops.size - 1
                 nextSy = prevStops[nextStop]
             } else {
-                animateRubber(0f, null)
-                return false
+                val moved = listener?.onFileSlide(-1) ?: false
+                if (!moved) animateRubber(0f, null)
+                return moved
             }
         }
 
@@ -1070,6 +1093,22 @@ class PdfDocumentView @JvmOverloads constructor(
             flingDir = 0
             if (dir != 0) slideBy(dir) else if (rubberX != 0f) animateRubber(0f, null)
             return
+        }
+        if (!slideMode && atFit()) {
+            val dir = when {
+                flingDir != 0 -> flingDir
+                rubberX < -width * 0.22f -> 1
+                rubberX > width * 0.22f -> -1
+                else -> 0
+            }
+            flingDir = 0
+            if (dir != 0) {
+                val moved = listener?.onFileSlide(dir) ?: false
+                if (!moved && rubberX != 0f) animateRubber(0f, null)
+                return
+            }
+        } else {
+            flingDir = 0
         }
         if (rubberX == 0f) return
         animateRubber(0f, null)

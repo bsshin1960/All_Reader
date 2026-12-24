@@ -25,6 +25,7 @@ import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
 import com.google.android.material.appbar.MaterialToolbar
 import java.io.File
+import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.roundToInt
 
@@ -61,6 +62,7 @@ class MediaPlayerActivity : AppCompatActivity() {
     private var contentUri: Uri? = null
     private var displayName: String = "미디어"
     private var isAudio: Boolean = false
+    private var fullDisplay: Boolean = true
     private var speedIndex: Int = 2 // 1.0x
     private var repeatOn: Boolean = false
     private var controlsVisible: Boolean = false
@@ -105,6 +107,8 @@ class MediaPlayerActivity : AppCompatActivity() {
 
         filePath = intent.getStringExtra(EXTRA_PATH)
         contentUri = intent.data
+        fullDisplay = Prefs.fullDisplay(this)
+        filePath?.let { NavPlaylist.ensureFolderFallback(File(it), mediaOnly = true) }
         displayName = resolveDisplayName()
         toolbar.title = displayName
 
@@ -116,8 +120,9 @@ class MediaPlayerActivity : AppCompatActivity() {
             audioOverlay.visibility = View.VISIBLE
             findViewById<TextView>(R.id.audioTitle).text = displayName
         } else {
-            // 비디오는 세로·가로 모두 기본 상하 화면 가득 채움(ZOOM)
-            playerView.resizeMode = AspectRatioFrameLayout.RESIZE_MODE_ZOOM
+            // 설정(전체화면=ZOOM 가득 채움 / 일반화면=FIT 원본 전체 표시) 적용
+            playerView.resizeMode = if (fullDisplay) AspectRatioFrameLayout.RESIZE_MODE_ZOOM
+            else AspectRatioFrameLayout.RESIZE_MODE_FIT
         }
 
         // 컨트롤러는 더블 탭으로만 열고 닫음
@@ -184,6 +189,16 @@ class MediaPlayerActivity : AppCompatActivity() {
             override fun onDoubleTap(e: MotionEvent): Boolean {
                 setControlsVisible(!controlsVisible)
                 return true
+            }
+
+            override fun onFling(
+                e1: MotionEvent?, e2: MotionEvent, velocityX: Float, velocityY: Float
+            ): Boolean {
+                if ((isAudio || videoZoom <= 1.02f) && abs(velocityX) > abs(velocityY) * 1.3f && abs(velocityX) > 650f) {
+                    slideMediaFile(if (velocityX < 0) 1 else -1)
+                    return true
+                }
+                return false
             }
         })
 
@@ -263,14 +278,76 @@ class MediaPlayerActivity : AppCompatActivity() {
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
         if (!isAudio) {
-            // 가로 ↔ 세로 회전 시 항상 전체 화면 + 상하 화면 가득 채움 기본 상태로 리셋
+            // 가로 ↔ 세로 회전 시 설정(전체화면/일반화면)에 맞춰 기본 상태로 리셋
+            fullDisplay = Prefs.fullDisplay(this)
             videoZoom = 1.0f
             panX = 0f
             panY = 0f
-            playerView.resizeMode = AspectRatioFrameLayout.RESIZE_MODE_ZOOM
+            playerView.resizeMode = if (fullDisplay) AspectRatioFrameLayout.RESIZE_MODE_ZOOM
+            else AspectRatioFrameLayout.RESIZE_MODE_FIT
             setControlsVisible(false)
             playerView.post { applyVideoZoomTransform() }
         }
+    }
+
+    /** 좌/우 스와이프로 앞·뒤 파일 연속 전환 (방식 1: 메인 목록 순서 기준) */
+    private fun slideMediaFile(dir: Int) {
+        val curId = filePath ?: contentUri?.toString()
+        val idx = NavPlaylist.syncIndex(curId)
+        if (idx < 0 || NavPlaylist.items.size <= 1) {
+            showStatusBadge("다른 파일 없음")
+            return
+        }
+        val next = idx + dir
+        if (next !in NavPlaylist.items.indices) {
+            showStatusBadge(if (dir > 0) "마지막 파일" else "첫 번째 파일")
+            return
+        }
+        val nextDoc = NavPlaylist.items[next]
+        NavPlaylist.index = next
+        if (nextDoc.format?.isMedia != true) {
+            val i = Intent(this, ViewerActivity::class.java)
+            if (nextDoc.isUri) {
+                i.data = Uri.parse(nextDoc.id)
+                i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            } else {
+                i.putExtra(ViewerActivity.EXTRA_PATH, nextDoc.id)
+            }
+            startActivity(i)
+            @Suppress("DEPRECATION")
+            overridePendingTransition(0, 0)
+            finish()
+            return
+        }
+        // 미디어 → 미디어: 현재 플레이어에서 깜빡임 없이 즉시 전환
+        filePath = if (nextDoc.isUri) null else nextDoc.id
+        contentUri = if (nextDoc.isUri) Uri.parse(nextDoc.id) else null
+        displayName = nextDoc.name
+        toolbar.title = displayName
+        val fmt = DocFormat.fromName(displayName)
+        isAudio = fmt == DocFormat.AUDIO
+        errorBox.visibility = View.GONE
+        videoZoom = 1.0f
+        panX = 0f
+        panY = 0f
+        if (isAudio) {
+            findViewById<TextView>(R.id.audioTitle).text = displayName
+            audioOverlay.visibility = if (!controlsVisible) View.VISIBLE else View.GONE
+        } else {
+            audioOverlay.visibility = View.GONE
+            fullDisplay = Prefs.fullDisplay(this)
+            playerView.resizeMode = if (fullDisplay) AspectRatioFrameLayout.RESIZE_MODE_ZOOM
+            else AspectRatioFrameLayout.RESIZE_MODE_FIT
+            playerView.post { applyVideoZoomTransform() }
+        }
+        val uri = filePath?.let { Uri.fromFile(File(it)) } ?: contentUri ?: return
+        FileRepository(this).addRecent(nextDoc.id, displayName)
+        player?.apply {
+            setMediaItem(MediaItem.fromUri(uri))
+            prepare()
+            playWhenReady = true
+        }
+        showStatusBadge("${next + 1} / ${NavPlaylist.items.size}")
     }
 
     private fun showZoomBadge() {

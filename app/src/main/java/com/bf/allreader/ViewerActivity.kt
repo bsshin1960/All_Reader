@@ -79,8 +79,6 @@ class ViewerActivity : AppCompatActivity(), PdfDocumentView.Listener, TtsReader.
     private var fullScreen = false
     private var fullHintShown = false
     private var imageHasText: Boolean? = null
-    private var siblingImages: List<File> = emptyList()
-    private var siblingIndex: Int = -1
     /** Word·Excel·PPT·HWP·TXT 를 바꿀 때 저장한 쪽별 글자 파일 */
     @Volatile private var pageTextFile: File? = null
     private var pageTexts: List<String>? = null
@@ -188,8 +186,9 @@ class ViewerActivity : AppCompatActivity(), PdfDocumentView.Listener, TtsReader.
         applyCompact()
         pagePill.setOnClickListener { askPage() }
 
+        pdfView.fullDisplay = Prefs.fullDisplay(this)
         pdfView.listener = this
-        setFullScreen(true)
+        setFullScreen(Prefs.fullDisplay(this))
         loadDocument()
     }
 
@@ -228,18 +227,13 @@ class ViewerActivity : AppCompatActivity(), PdfDocumentView.Listener, TtsReader.
                     runOnUiThread { onError(msg) }
                     return@Thread
                 }
+                if (src.file != null) {
+                    NavPlaylist.ensureFolderFallback(src.file, mediaOnly = false)
+                }
                 if (fmt == DocFormat.IMG && src.file != null) {
-                    // 그림: 같은 폴더의 이미지 목록을 수집해 슬라이드 전환 지원
                     val f = src.file
-                    val siblings = f.parentFile?.listFiles()
-                        ?.filter { it.isFile && DocFormat.fromName(it.name) == DocFormat.IMG }
-                        ?.sortedByDescending { it.lastModified() }
-                        ?: listOf(f)
-                    val idx = siblings.indexOfFirst { it.absolutePath == f.absolutePath }
                     runOnUiThread {
                         if (isDestroyed) return@runOnUiThread
-                        siblingImages = siblings
-                        siblingIndex = idx
                         pdfView.openImage(f)
                     }
                     return@Thread
@@ -383,8 +377,10 @@ class ViewerActivity : AppCompatActivity(), PdfDocumentView.Listener, TtsReader.
         super.onConfigurationChanged(newConfig)
         applyCompact()
         applySpread()
-        // 가로 ↔ 세로 회전 시 항상 전체 화면 + 화면 폭 가득 맞춤으로 초기화
-        setFullScreen(true)
+        // 가로 ↔ 세로 회전 시 설정(전체화면/일반화면)에 맞춰 항상 기본 상태로 초기화
+        val fd = Prefs.fullDisplay(this)
+        pdfView.fullDisplay = fd
+        setFullScreen(fd)
         pdfView.post { pdfView.resetZoomToFullWidth() }
     }
 
@@ -706,25 +702,48 @@ class ViewerActivity : AppCompatActivity(), PdfDocumentView.Listener, TtsReader.
 
     // ---------- PdfDocumentView.Listener ----------
 
-    override fun onImageSlide(dir: Int): Boolean {
-        if (siblingImages.size <= 1 || siblingIndex < 0) {
-            Ui.toast(this, "이 폴더에 다른 이미지가 없습니다.")
+    override fun onFileSlide(dir: Int): Boolean {
+        val curId = intent.getStringExtra(EXTRA_PATH) ?: intent.data?.toString()
+        val idx = NavPlaylist.syncIndex(curId)
+        if (idx < 0 || NavPlaylist.items.size <= 1) {
+            Ui.toast(this, "목록에 다른 파일이 없습니다.")
             return false
         }
-        val next = siblingIndex + dir
-        if (next !in siblingImages.indices) {
-            Ui.toast(this, if (dir > 0) "마지막 이미지입니다." else "첫 번째 이미지입니다.")
+        val next = idx + dir
+        if (next !in NavPlaylist.items.indices) {
+            Ui.toast(this, if (dir > 0) "마지막 파일입니다." else "첫 번째 파일입니다.")
             return false
         }
-        siblingIndex = next
-        val nextFile = siblingImages[next]
-        docName = nextFile.name
-        docSize = nextFile.length()
-        docKey = "${nextFile.absolutePath}|$docSize"
-        toolbar.title = docName
-        imageHasText = null
-        ocrCache.clear()
-        pdfView.openImage(nextFile)
+        val nextDoc = NavPlaylist.items[next]
+        NavPlaylist.index = next
+        // 이미지 → 이미지 연속 전환은 액티비티 재시작 없이 즉시 교체
+        if (pdfView.isImage && !nextDoc.isUri && nextDoc.format == DocFormat.IMG) {
+            val nextFile = File(nextDoc.id)
+            if (nextFile.exists()) {
+                intent.putExtra(EXTRA_PATH, nextFile.absolutePath)
+                docName = nextFile.name
+                docSize = nextFile.length()
+                docKey = "${nextFile.absolutePath}|$docSize"
+                toolbar.title = docName
+                imageHasText = null
+                ocrCache.clear()
+                pdfView.openImage(nextFile)
+                return true
+            }
+        }
+        val isMedia = nextDoc.format?.isMedia == true
+        val target = if (isMedia) MediaPlayerActivity::class.java else ViewerActivity::class.java
+        val i = Intent(this, target)
+        if (nextDoc.isUri) {
+            i.data = Uri.parse(nextDoc.id)
+            i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        } else {
+            i.putExtra(if (isMedia) MediaPlayerActivity.EXTRA_PATH else EXTRA_PATH, nextDoc.id)
+        }
+        startActivity(i)
+        @Suppress("DEPRECATION")
+        overridePendingTransition(0, 0)
+        finish()
         return true
     }
 
@@ -1303,8 +1322,10 @@ class ViewerActivity : AppCompatActivity(), PdfDocumentView.Listener, TtsReader.
         toolbar.menu.findItem(R.id.action_slide)?.isChecked = pdfView.slideMode
         toolbar.menu.findItem(R.id.action_spread)?.isChecked = Prefs.spread(this)
         setupSheetTabs()
-        // 세로·가로 구분 없이 파일을 열면 기본이 전체 화면
-        setFullScreen(true)
+        // 설정(전체화면/일반화면)에 맞춰 초기 화면 상태 적용
+        val fd = Prefs.fullDisplay(this)
+        pdfView.fullDisplay = fd
+        setFullScreen(fd)
         for (id in intArrayOf(R.id.action_toc, R.id.action_thumbs, R.id.action_spread))
             toolbar.menu.findItem(id)?.isVisible = !pdfView.isImage
         toolbar.menu.findItem(R.id.action_slide)?.isVisible = true
@@ -1312,8 +1333,10 @@ class ViewerActivity : AppCompatActivity(), PdfDocumentView.Listener, TtsReader.
         toolbar.subtitle = null
         if (pdfView.isImage) {
             pdfView.aiEnabled = false
-            if (siblingImages.size > 1 && siblingIndex >= 0) {
-                pagePill.text = "${siblingIndex + 1} / ${siblingImages.size}"
+            val curId = intent.getStringExtra(EXTRA_PATH) ?: intent.data?.toString()
+            val idx = NavPlaylist.syncIndex(curId)
+            if (idx >= 0 && NavPlaylist.items.size > 1) {
+                pagePill.text = "${idx + 1} / ${NavPlaylist.items.size}"
                 pagePill.visibility = View.VISIBLE
             }
             if (pdfView.night) {

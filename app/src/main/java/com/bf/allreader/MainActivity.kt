@@ -247,6 +247,21 @@ class MainActivity : AppCompatActivity() {
             sw.isChecked = get
             sw.setOnCheckedChangeListener { _, v -> set(v) }
         }
+        val tvFullSub = findViewById<TextView>(R.id.tvFullDisplaySub)
+        fun updateFullSub(on: Boolean) {
+            tvFullSub?.text = if (on) "전체화면 (기본 · 가로/세로 화면 가득 채움)"
+            else "일반화면 (원본 전체가 잘리지 않고 다 보임)"
+        }
+        updateFullSub(Prefs.fullDisplay(this))
+        bind(R.id.swFullDisplay, Prefs.fullDisplay(this)) {
+            Prefs.setFullDisplay(this, it)
+            updateFullSub(it)
+            Ui.toast(
+                this,
+                if (it) "전체화면: 문서·이미지·동영상을 화면 가득 채워 표시합니다."
+                else "일반화면: 문서·이미지·동영상 전체 원본이 다 보이도록 표시합니다."
+            )
+        }
         bind(R.id.swNight, Prefs.night(this)) {
             Prefs.setNight(this, it)
             Ui.toast(this, if (it) "문서 야간 모드: 문서를 열면 쪽이 어둡게 보입니다." else "문서 야간 모드를 껐습니다.")
@@ -262,10 +277,6 @@ class MainActivity : AppCompatActivity() {
         bind(R.id.swLock, Prefs.lockDefault(this)) {
             Prefs.setLockDefault(this, it)
             Ui.toast(this, if (it) "문서를 열면 확대 고정 상태로 시작합니다." else "확대 고정 없이 시작합니다.")
-        }
-        bind(R.id.swAi, Prefs.ai(this)) {
-            Prefs.setAi(this, it)
-            Ui.toast(this, if (it) "그림을 열면 AI 선명하게가 켜진 상태로 시작합니다(처리 시간·배터리 사용 늘어남)" else "AI 선명하게를 끈 상태로 시작합니다(보통 사용)")
         }
         findViewById<View>(R.id.rowTheme).setOnClickListener { chooseTheme() }
         findViewById<View>(R.id.rowAccent).setOnClickListener { chooseAccent() }
@@ -565,6 +576,7 @@ class MainActivity : AppCompatActivity() {
             2 -> shown.sortedByDescending { it.size }
             else -> shown.sortedByDescending { it.modified }
         }
+        lastShown = shown
         adapter.submit(shown)
         list.visibility = View.VISIBLE
         setHeader(
@@ -676,6 +688,7 @@ class MainActivity : AppCompatActivity() {
 
     // ---------- v1.5 폴더 보기 · 파일 이름 바꾸기·복사·삭제 ----------
 
+    private var lastShown: List<DocFile> = emptyList()
     private var folder: java.io.File? = null
 
     private fun showFolder() {
@@ -701,6 +714,7 @@ class MainActivity : AppCompatActivity() {
         if (dir.absolutePath != root.absolutePath) shown.add(DocFile(dir.parentFile?.absolutePath ?: root.absolutePath, "위로  ·  $rel", -1, 0, null, isUp = true))
         shown.addAll(dirs)
         shown.addAll(files)
+        lastShown = shown
         adapter.submit(shown)
         list.visibility = View.VISIBLE
         list.scrollToPosition(0)
@@ -808,6 +822,8 @@ class MainActivity : AppCompatActivity() {
             Ui.toast(this, fmt?.developingMessage ?: "지원하지 않는 형식입니다.")
             return
         }
+        // 방식 1: 현재 보던 목록 순서 그대로 앞/뒤 파일 연속 이동할 수 있도록 저장
+        NavPlaylist.set(lastShown, d)
         val target = if (fmt.isMedia) MediaPlayerActivity::class.java else ViewerActivity::class.java
         val intent = Intent(this, target)
         if (d.isUri) {
