@@ -121,6 +121,11 @@
                 <data android:mimeType="application/vnd.hancom.hwp" />
                 <data android:mimeType="application/hwp+zip" />
                 <data android:mimeType="application/vnd.hancom.hwpx" />
+                <data android:mimeType="application/vnd.oasis.opendocument.text" />
+                <data android:mimeType="application/vnd.ms-works" />
+                <data android:mimeType="application/kswps" />
+                <data android:mimeType="application/ofd" />
+                <data android:mimeType="application/x-js-taro" />
             </intent-filter>
         </activity-alias>
 

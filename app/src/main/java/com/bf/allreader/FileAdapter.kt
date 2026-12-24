@@ -58,7 +58,11 @@ class FileAdapter(
         holder.more.visibility = View.VISIBLE
         val fmt = d.format
         holder.icon.color = fmt?.color ?: 0xFF8A93A3.toInt()
-        holder.icon.label = fmt?.badge ?: "?"
+        holder.icon.label = if (fmt == DocFormat.HWP) {
+            d.name.substringAfterLast('.', "HWP").uppercase().take(4)
+        } else {
+            fmt?.badge ?: "?"
+        }
         holder.name.text = d.name
         holder.sub.text = subText(d)
         val fav = isFavorite(d)
