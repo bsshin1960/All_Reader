@@ -577,11 +577,11 @@ class MainActivity : AppCompatActivity() {
         val loading = tab == Tab.HOME && scanning
         empty.visibility = if (shown.isEmpty() && !loading) View.VISIBLE else View.GONE
         empty.text = when (tab) {
-            Tab.RECENT -> "최근 연 파일이 없습니다."
-            Tab.FAV -> "즐겨찾기한 파일이 없습니다.\n목록의 ☆를 누르면 여기에 모입니다."
-            else -> if (scanning) "" else if (f == null) "휴대폰에 문서 파일이 없습니다." else "${f.label} 파일이 없습니다."
+            Tab.RECENT -> getString(R.string.empty_recent)
+            Tab.FAV -> getString(R.string.empty_fav)
+            else -> if (scanning) "" else if (f == null) getString(R.string.empty_all) else getString(R.string.empty_fmt, f.localizedTabLabel())
         }
-        if (query.isNotEmpty() && shown.isEmpty()) empty.text = "'$query' 이름의 파일이 없습니다."
+        if (query.isNotEmpty() && shown.isEmpty()) empty.text = getString(R.string.empty_search, query)
     }
 
     /**
@@ -595,7 +595,7 @@ class MainActivity : AppCompatActivity() {
         tabViews.clear()
         for (fmt in options) {
             val name = TextView(this)
-            name.text = fmt?.tabLabel ?: "전체"
+            name.text = fmt?.localizedTabLabel() ?: getString(R.string.tab_all)
             name.maxLines = 1
             name.setTextColor(0xFFFFFFFF.toInt())
             val bar = View(this)

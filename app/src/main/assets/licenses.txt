@@ -17,7 +17,7 @@ Contact: bftechworks@gmail.com
    Copyright (c) The TensorFlow Authors / Google LLC
    License: Apache License 2.0
 
-4. Google ML Kit Text Recognition (Korean / Latin)
+4. Google ML Kit Text Recognition (Korean / Japanese / Chinese / Latin)
    Copyright (c) Google LLC
    Terms: Google ML Kit Terms of Service / Apache License 2.0
 

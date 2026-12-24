@@ -122,17 +122,23 @@ class MediaPlayerActivity : AppCompatActivity() {
 
         setupTouchGestures()
 
+        btnSpeed.text = getString(R.string.media_speed, "1.0")
+        btnRepeat.text = getString(R.string.media_repeat_off)
+        findViewById<TextView>(R.id.btnMediaExternal).text = getString(R.string.media_external)
+        findViewById<TextView>(R.id.btnMediaShare).text = getString(R.string.media_share)
+
         btnSpeed.setOnClickListener {
             speedIndex = (speedIndex + 1) % SPEEDS.size
             val sp = SPEEDS[speedIndex]
             player?.setPlaybackSpeed(sp)
-            btnSpeed.text = "속도 ${if (sp == sp.toInt().toFloat()) "${sp.toInt()}.0" else sp}배"
+            val spText = if (sp == sp.toInt().toFloat()) "${sp.toInt()}.0" else "$sp"
+            btnSpeed.text = getString(R.string.media_speed, spText)
         }
 
         btnRepeat.setOnClickListener {
             repeatOn = !repeatOn
             player?.repeatMode = if (repeatOn) Player.REPEAT_MODE_ONE else Player.REPEAT_MODE_OFF
-            btnRepeat.text = if (repeatOn) "반복 켬" else "반복 끔"
+            btnRepeat.text = getString(if (repeatOn) R.string.media_repeat_on else R.string.media_repeat_off)
             btnRepeat.setTextColor(if (repeatOn) 0xFF38BDF8.toInt() else 0xFFCBD5E1.toInt())
         }
 
@@ -160,10 +166,10 @@ class MediaPlayerActivity : AppCompatActivity() {
                     val p = player ?: return true
                     if (p.isPlaying) {
                         p.pause()
-                        showStatusBadge("일시 정지")
+                        showStatusBadge(getString(R.string.media_pause))
                     } else {
                         p.play()
-                        showStatusBadge("재생")
+                        showStatusBadge(getString(R.string.media_play))
                     }
                     return true
                 }

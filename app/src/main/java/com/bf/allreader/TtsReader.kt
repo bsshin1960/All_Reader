@@ -58,13 +58,35 @@ class TtsReader(
 
     private fun onInit(status: Int) {
         val t = tts ?: return
+        val lang = Locale.getDefault().language
         if (status != TextToSpeech.SUCCESS) {
-            listener.onTtsError("이 휴대폰에서 음성 읽기 엔진을 쓸 수 없습니다.\n설정 → 일반 → 글자 읽어주기(TTS)를 확인해 주세요.", true)
+            val msg = when (lang) {
+                "ja" -> "この端末では音声読み上げ(TTS)エンジンを利用できません。設定のテキスト読み上げをご確認ください。"
+                "zh" -> "当前设备无法使用语音朗读(TTS)引擎，请检查系统设置中的文字转语音选项。"
+                "ko" -> "이 휴대폰에서 음성 읽기 엔진을 쓸 수 없습니다.\n설정 → 일반 → 글자 읽어주기(TTS)를 확인해 주세요."
+                else -> "Text-to-Speech (TTS) engine is unavailable on this device. Please check your device TTS settings."
+            }
+            listener.onTtsError(msg, true)
             return
         }
-        val r = t.setLanguage(Locale.KOREAN)
+        val targetLocale = when (lang) {
+            "ko" -> Locale.KOREAN
+            "ja" -> Locale.JAPANESE
+            "zh" -> Locale.SIMPLIFIED_CHINESE
+            else -> Locale.US
+        }
+        var r = t.setLanguage(targetLocale)
         if (r == TextToSpeech.LANG_MISSING_DATA || r == TextToSpeech.LANG_NOT_SUPPORTED) {
-            listener.onTtsError("휴대폰에 한국어 음성이 없습니다.\n'음성 데이터 설치'를 눌러 한국어 음성을 내려받아 주세요.", true)
+            r = t.setLanguage(Locale.US)
+        }
+        if (r == TextToSpeech.LANG_MISSING_DATA || r == TextToSpeech.LANG_NOT_SUPPORTED) {
+            val msg = when (lang) {
+                "ja" -> "音声データが見つかりません。端末の設定から音声データをインストールしてください。"
+                "zh" -> "未找到语音数据，请在系统设置中下载对应的语音包。"
+                "ko" -> "휴대폰에 음성 데이터가 없습니다.\n'음성 데이터 설치'를 눌러 음성을 내려받아 주세요."
+                else -> "Voice data is missing on this device. Please install TTS voice data in settings."
+            }
+            listener.onTtsError(msg, true)
             return
         }
         t.setSpeechRate(speed)

@@ -29,13 +29,28 @@ enum class DocFormat(
     WORD("Word", "DOC", 0xFF2F6FED.toInt(), listOf("doc", "docx"), true, "v1.1", "WORD"),
     PPT("PPT", "PPT", 0xFFF26B21.toInt(), listOf("ppt", "pptx"), true, "v1.1", "PPT"),
     EXCEL("Excel", "XLS", 0xFF1E9E5A.toInt(), listOf("xls", "xlsx"), true, "v1.1", "EXCEL"),
-    HWP("HWP", "HWP", 0xFF1BA1D6.toInt(), listOf("hwp", "hwpx"), true, "v1.1", "HWP"),
+    HWP("HWP", "HWP", 0xFF1BA1D6.toInt(), listOf("hwp", "hwpx", "odt", "jtd", "wps", "ofd"), true, "v0.95", "HWP"),
     TXT("텍스트", "TXT", 0xFF5B6475.toInt(), listOf("txt"), true, "v1.2", "TXT"),
     IMG("이미지", "IMG", 0xFF8E44AD.toInt(), listOf("jpg", "jpeg", "png", "gif", "bmp", "webp"), true, "v1.2", "IMG"),
     AUDIO("오디오", "AUD", 0xFF00897B.toInt(), listOf("mp3", "m4a", "wav", "flac", "ogg"), true, "v0.93", "AUDIO"),
     VIDEO("동영상", "VID", 0xFFC2185B.toInt(), listOf("mp4", "mkv", "mov", "webm", "avi"), true, "v0.93", "VIDEO");
 
     val isMedia: Boolean get() = this == AUDIO || this == VIDEO
+
+    /**
+     * 국가별 대표 워드프로세서 탭 1칸 자동 표기:
+     * - 한국어(ko): HWP / 일본어(ja): JTD / 중국어(zh): WPS / 영어·글로벌: ODT
+     * - 내부적으로는 6종 확장자(.hwp/.hwpx/.odt/.jtd/.wps/.ofd)를 모두 통합 지원한다.
+     */
+    fun localizedTabLabel(): String {
+        if (this != HWP) return tabLabel
+        return when (java.util.Locale.getDefault().language) {
+            "ko" -> "HWP"
+            "ja" -> "JTD"
+            "zh" -> "WPS"
+            else -> "ODT"
+        }
+    }
 
     val developingMessage: String
         get() = if (this == HWP) "한글(HWP) 보기는 개발 중입니다. ($plannedVersion 예정)"

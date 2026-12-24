@@ -16,21 +16,25 @@ object DocumentLoader {
             e == "hwpx" && isZip -> HwpxParser.parse(file)
             e == "hwp" && isZip -> HwpxParser.parse(file)
             e == "hwp" -> HwpParser.parse(file)
+            e == "odt" && isZip -> OdtParser.parse(file)
+            e == "ofd" && isZip -> OfdParser.parse(file)
+            e == "wps" -> WpsParser.parse(file, isZip, isOle)
+            e == "jtd" -> JtdParser.parse(file, isZip, isOle)
             isZip -> when (e) {
                 "docx", "doc" -> DocxParser.parse(file)
                 "xlsx", "xls" -> XlsxParser.parse(file)
                 "pptx", "ppt" -> PptxParser.parse(file)
-                else -> throw DocException("지원하지 않는 형식입니다.")
+                else -> throw DocException(GlobalDocError.politeUnsupported(e))
             }
             isOle -> when (e) {
                 "doc", "docx" -> DocParser.parse(file)
                 "xls", "xlsx" -> XlsParser.parse(file)
                 "ppt", "pptx" -> PptParser.parse(file)
-                else -> throw DocException("지원하지 않는 형식입니다.")
+                else -> throw DocException(GlobalDocError.politeUnsupported(e))
             }
             String(head, Charsets.ISO_8859_1).startsWith("{\\rtf") ->
-                throw DocException("RTF 형식 문서는 아직 열 수 없습니다.")
-            else -> throw DocException("파일 내용이 확장자(.$e)와 맞지 않거나 손상된 파일입니다.")
+                throw DocException(GlobalDocError.politeUnsupported("RTF"))
+            else -> throw DocException(GlobalDocError.politeUnsupported(e))
         }
     }
 }

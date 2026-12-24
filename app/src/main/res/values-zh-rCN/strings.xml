@@ -1,0 +1,22 @@
+<resources>
+    <string name="app_name">All Reader</string>
+    <string name="widget_desc">快速打开最近浏览的4个文档</string>
+    <string name="tab_all">全部</string>
+    <string name="nav_home">首页</string>
+    <string name="nav_folder">文件夹</string>
+    <string name="nav_recent">最近</string>
+    <string name="nav_fav">收藏</string>
+    <string name="nav_settings">设置</string>
+    <string name="empty_recent">暂无最近打开的文件。</string>
+    <string name="empty_fav">暂无收藏文件。\n点击列表中的 ☆ 即可添加到此处。</string>
+    <string name="empty_all">设备中未找到文档文件。</string>
+    <string name="empty_fmt">未找到 %1$s 文件。</string>
+    <string name="empty_search">未找到包含 \'%1$s\' 的文件。</string>
+    <string name="media_pause">已暂停</string>
+    <string name="media_play">播放</string>
+    <string name="media_speed">倍速 %1$sx</string>
+    <string name="media_repeat_off">关闭循环</string>
+    <string name="media_repeat_on">单曲循环</string>
+    <string name="media_external">外部应用</string>
+    <string name="media_share">分享</string>
+</resources>

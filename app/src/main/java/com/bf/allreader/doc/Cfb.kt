@@ -148,6 +148,8 @@ class Cfb(private val data: ByteArray) {
 
     fun stream(vararg path: String): ByteArray? = find(*path)?.let { read(it) }
 
+    fun listStreams(): List<String> = children(root).filter { it.type == 2 }.map { it.name }
+
     companion object {
         fun isCfb(b: ByteArray): Boolean =
             b.size > 512 && b[0] == 0xD0.toByte() && b[1] == 0xCF.toByte() && b[2] == 0x11.toByte() && b[3] == 0xE0.toByte()
