@@ -52,6 +52,8 @@ class PdfDocumentView @JvmOverloads constructor(
         fun onDoubleTap() {}
         /** 좌우 스와이프로 앞·뒤 파일로 넘어갈 때(dir: +1 다음 파일, -1 이전 파일) */
         fun onFileSlide(dir: Int): Boolean = false
+        /** 이미지 가로/세로 독립 비율 변형 상태 표시 */
+        fun onStretchChanged(label: String) {}
         /** 길게 눌렀을 때(글자 복사), page = 누른 쪽 번호(0부터) */
         fun onLongPress(page: Int) {}
         /** AI 선명하게 진행 상태(null = 숨김) */
@@ -114,6 +116,11 @@ class PdfDocumentView @JvmOverloads constructor(
 
     /** 화면 표시 방식: true = 전체화면(화면 가득 채움), false = 일반화면(원본 전체가 잘리지 않고 다 보임) */
     var fullDisplay: Boolean = true
+
+    /** 가로·세로 비율 자유 변형(이미지 두 손가락 수직/수평 ±10° 핀치, 기본 꺼짐) */
+    var freeStretch: Boolean = false
+    private var stretchX: Float = 1.0f
+    private var stretchY: Float = 1.0f
 
     /** 확대 고정: 두 손가락 확대·축소를 막는다(확대 단추로는 바꿀 수 있음). */
     var zoomLocked = false
@@ -266,17 +273,56 @@ class PdfDocumentView @JvmOverloads constructor(
         object : ScaleGestureDetector.SimpleOnScaleGestureListener() {
             private var fx = 0f
             private var fy = 0f
+            private var pinchAxis = 0 // 1: 가로 ±10°, 2: 세로 ±10°, 3: 전체 비율 유지
+            private var prevSpanX = 1f
+            private var prevSpanY = 1f
 
             override fun onScaleBegin(detector: ScaleGestureDetector): Boolean {
                 if (zoomLocked && annotTool == 0) return false
                 liveZoom = true
                 scroller.forceFinished(true)
                 fx = detector.focusX; fy = detector.focusY
+                if (isImage && freeStretch && annotTool == 0) {
+                    val dx = abs(detector.currentSpanX).toDouble()
+                    val dy = abs(detector.currentSpanY).toDouble()
+                    val deg = Math.toDegrees(kotlin.math.atan2(dy, dx))
+                    pinchAxis = when {
+                        deg <= 10.0 -> 1
+                        deg >= 80.0 -> 2
+                        else -> 3
+                    }
+                } else {
+                    pinchAxis = 3
+                }
+                prevSpanX = max(1f, detector.currentSpanX)
+                prevSpanY = max(1f, detector.currentSpanY)
                 return true
             }
 
             override fun onScale(detector: ScaleGestureDetector): Boolean {
-                if (!zoomLocked) zoomAt(zoom * detector.scaleFactor, detector.focusX, detector.focusY)
+                if (!zoomLocked) {
+                    when (pinchAxis) {
+                        1 -> {
+                            val curX = max(1f, detector.currentSpanX)
+                            val factor = (curX / prevSpanX).coerceIn(0.85f, 1.15f)
+                            prevSpanX = curX
+                            stretchX = (stretchX * factor).coerceIn(0.5f, 2.0f)
+                            if (stretchX in 0.96f..1.04f) stretchX = 1.0f
+                            listener?.onStretchChanged("가로 ${(stretchX * 100f).roundToInt()}%")
+                            invalidate()
+                        }
+                        2 -> {
+                            val curY = max(1f, detector.currentSpanY)
+                            val factor = (curY / prevSpanY).coerceIn(0.85f, 1.15f)
+                            prevSpanY = curY
+                            stretchY = (stretchY * factor).coerceIn(0.5f, 2.0f)
+                            if (stretchY in 0.96f..1.04f) stretchY = 1.0f
+                            listener?.onStretchChanged("세로 ${(stretchY * 100f).roundToInt()}%")
+                            invalidate()
+                        }
+                        else -> zoomAt(zoom * detector.scaleFactor, detector.focusX, detector.focusY)
+                    }
+                }
                 // 그리기 중에는 두 손가락으로 화면을 옮긴다
                 if (annotTool != 0 && !(slideMode && atFit())) scrollByPx(fx - detector.focusX, fy - detector.focusY)
                 fx = detector.focusX; fy = detector.focusY
@@ -284,6 +330,7 @@ class PdfDocumentView @JvmOverloads constructor(
             }
 
             override fun onScaleEnd(detector: ScaleGestureDetector) {
+                pinchAxis = 0
                 liveZoom = false
                 invalidate()
             }
@@ -419,6 +466,8 @@ class PdfDocumentView @JvmOverloads constructor(
             pageW = w
             pageH = h
             rubberX = 0f
+            stretchX = 1.0f
+            stretchY = 1.0f
             computeLayout()
             if (isImage) applyImageFillCenter()
             listener?.onLoaded(n)
@@ -658,9 +707,11 @@ class PdfDocumentView @JvmOverloads constructor(
         invalidate()
     }
 
-    /** 화면 회전 시 이전 줌/작은 화면 상태를 초기화하고 새 화면에 가득 맞춤 */
+    /** 화면 회전 시 이전 줌/작은 화면/비율 변형 상태를 초기화하고 새 화면에 가득 맞춤 */
     fun resetZoomToFullWidth() {
         zoomAnimator?.cancel()
+        stretchX = 1.0f
+        stretchY = 1.0f
         if (pageW.isEmpty() || width <= 0) {
             zoom = 1f
             invalidate()
@@ -1238,6 +1289,11 @@ class PdfDocumentView @JvmOverloads constructor(
         super.onDraw(canvas)
         val n = baseTop.size
         if (n == 0 || layoutWidth != width) return
+        val stretched = isImage && (stretchX != 1f || stretchY != 1f)
+        if (stretched) {
+            canvas.save()
+            canvas.scale(stretchX, stretchY, width / 2f, height / 2f)
+        }
         val zKey = (zoom * 1000f).roundToInt()
         wantedZoomKey = zKey
         val left = (offX() - sx).toFloat() + rubberX
@@ -1283,6 +1339,7 @@ class PdfDocumentView @JvmOverloads constructor(
         visFirst = if (first < 0) 0 else first
         visLast = last
         if (aiEnabled && isImage) scheduleAi()
+        if (stretched) canvas.restore()
     }
 
     /** 한 줄(쪽 1~2개)을 그린다. 보인 첫·끝 쪽(없으면 -1) */

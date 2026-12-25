@@ -28,6 +28,10 @@ object Prefs {
     fun fullDisplay(c: Context) = sp(c).getBoolean("fullDisplay", true)
     fun setFullDisplay(c: Context, v: Boolean) = sp(c).edit().putBoolean("fullDisplay", v).apply()
 
+    /** 가로·세로 비율 자유 변형(동영상·이미지 두 손가락 수직/수평 ±10° 핀치, 기본값: 꺼짐) */
+    fun freeStretch(c: Context) = sp(c).getBoolean("freeStretch", false)
+    fun setFreeStretch(c: Context, v: Boolean) = sp(c).edit().putBoolean("freeStretch", v).apply()
+
     fun keepOn(c: Context) = sp(c).getBoolean("keepOn", true)
     fun setKeepOn(c: Context, v: Boolean) = sp(c).edit().putBoolean("keepOn", v).apply()
 

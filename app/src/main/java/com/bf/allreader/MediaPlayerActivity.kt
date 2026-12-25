@@ -26,6 +26,7 @@ import androidx.media3.ui.PlayerView
 import com.google.android.material.appbar.MaterialToolbar
 import java.io.File
 import kotlin.math.abs
+import kotlin.math.atan2
 import kotlin.math.max
 import kotlin.math.roundToInt
 
@@ -43,6 +44,9 @@ class MediaPlayerActivity : AppCompatActivity() {
         private val SPEEDS = floatArrayOf(0.5f, 0.8f, 1.0f, 1.25f, 1.5f, 2.0f)
         private const val MIN_VIDEO_ZOOM = 0.5f
         private const val MAX_VIDEO_ZOOM = 10.0f
+        private const val MIN_STRETCH = 0.5f
+        private const val MAX_STRETCH = 2.0f
+        private const val AXIS_ANGLE_DEG = 10.0
     }
 
     private var player: ExoPlayer? = null
@@ -67,8 +71,13 @@ class MediaPlayerActivity : AppCompatActivity() {
     private var repeatOn: Boolean = false
     private var controlsVisible: Boolean = false
 
-    // 비디오 확대(100% ~ 1000%) 및 드래그 이동 상태
+    // 비디오 확대(50% ~ 1000%), 가로·세로 독립 변형(50% ~ 200%) 및 드래그 이동 상태
     private var videoZoom: Float = 1.0f
+    private var stretchX: Float = 1.0f
+    private var stretchY: Float = 1.0f
+    private var pinchAxis: Int = 0 // 0: 미정, 1: 가로(±10°), 2: 세로(±10°), 3: 전체 비율 유지
+    private var prevSpanX: Float = 1f
+    private var prevSpanY: Float = 1f
     private var panX: Float = 0f
     private var panY: Float = 0f
     private var lastTouchX: Float = 0f
@@ -203,12 +212,57 @@ class MediaPlayerActivity : AppCompatActivity() {
         })
 
         val scaleDetector = ScaleGestureDetector(this, object : ScaleGestureDetector.SimpleOnScaleGestureListener() {
+            override fun onScaleBegin(detector: ScaleGestureDetector): Boolean {
+                if (isAudio) return false
+                if (!Prefs.freeStretch(this@MediaPlayerActivity)) {
+                    pinchAxis = 3
+                } else {
+                    val dx = abs(detector.currentSpanX).toDouble()
+                    val dy = abs(detector.currentSpanY).toDouble()
+                    val deg = Math.toDegrees(atan2(dy, dx))
+                    pinchAxis = when {
+                        deg <= AXIS_ANGLE_DEG -> 1 // 수평 ±10° -> 가로만 변형
+                        deg >= 90.0 - AXIS_ANGLE_DEG -> 2 // 수직 ±10° -> 세로만 변형
+                        else -> 3 // 대각선 -> 기존 전체 비율 유지 확대/축소
+                    }
+                }
+                prevSpanX = max(1f, detector.currentSpanX)
+                prevSpanY = max(1f, detector.currentSpanY)
+                return true
+            }
+
             override fun onScale(detector: ScaleGestureDetector): Boolean {
                 if (isAudio) return false
-                videoZoom = (videoZoom * detector.scaleFactor).coerceIn(MIN_VIDEO_ZOOM, MAX_VIDEO_ZOOM)
-                applyVideoZoomTransform()
-                showZoomBadge()
+                when (pinchAxis) {
+                    1 -> {
+                        val curX = max(1f, detector.currentSpanX)
+                        val factor = (curX / prevSpanX).coerceIn(0.85f, 1.15f)
+                        prevSpanX = curX
+                        stretchX = (stretchX * factor).coerceIn(MIN_STRETCH, MAX_STRETCH)
+                        if (stretchX in 0.96f..1.04f) stretchX = 1.0f
+                        applyVideoZoomTransform()
+                        showStatusBadge("가로 ${(stretchX * 100f).roundToInt()}%")
+                    }
+                    2 -> {
+                        val curY = max(1f, detector.currentSpanY)
+                        val factor = (curY / prevSpanY).coerceIn(0.85f, 1.15f)
+                        prevSpanY = curY
+                        stretchY = (stretchY * factor).coerceIn(MIN_STRETCH, MAX_STRETCH)
+                        if (stretchY in 0.96f..1.04f) stretchY = 1.0f
+                        applyVideoZoomTransform()
+                        showStatusBadge("세로 ${(stretchY * 100f).roundToInt()}%")
+                    }
+                    else -> {
+                        videoZoom = (videoZoom * detector.scaleFactor).coerceIn(MIN_VIDEO_ZOOM, MAX_VIDEO_ZOOM)
+                        applyVideoZoomTransform()
+                        showZoomBadge()
+                    }
+                }
                 return true
+            }
+
+            override fun onScaleEnd(detector: ScaleGestureDetector) {
+                pinchAxis = 0
             }
         })
 
@@ -254,23 +308,19 @@ class MediaPlayerActivity : AppCompatActivity() {
             p = p.parent
         }
 
+        val sxTotal = videoZoom * stretchX
+        val syTotal = videoZoom * stretchY
         if (videoZoom in 0.98f..1.02f) {
             videoZoom = 1.0f
-            panX = 0f
-            panY = 0f
-        } else if (videoZoom < 0.98f) {
-            panX = 0f
-            panY = 0f
-        } else {
-            val viewW = if (playerView.width > 0) playerView.width.toFloat() else target.width.toFloat()
-            val viewH = if (playerView.height > 0) playerView.height.toFloat() else target.height.toFloat()
-            val maxX = max(0f, (target.width * videoZoom - viewW) / 2f)
-            val maxY = max(0f, (target.height * videoZoom - viewH) / 2f)
-            panX = panX.coerceIn(-maxX, maxX)
-            panY = panY.coerceIn(-maxY, maxY)
         }
-        target.scaleX = videoZoom
-        target.scaleY = videoZoom
+        val viewW = if (playerView.width > 0) playerView.width.toFloat() else target.width.toFloat()
+        val viewH = if (playerView.height > 0) playerView.height.toFloat() else target.height.toFloat()
+        val maxX = max(0f, (target.width * sxTotal - viewW) / 2f)
+        val maxY = max(0f, (target.height * syTotal - viewH) / 2f)
+        panX = if (maxX <= 1f) 0f else panX.coerceIn(-maxX, maxX)
+        panY = if (maxY <= 1f) 0f else panY.coerceIn(-maxY, maxY)
+        target.scaleX = sxTotal
+        target.scaleY = syTotal
         target.translationX = panX
         target.translationY = panY
     }
@@ -278,9 +328,11 @@ class MediaPlayerActivity : AppCompatActivity() {
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
         if (!isAudio) {
-            // 가로 ↔ 세로 회전 시 설정(전체화면/일반화면)에 맞춰 기본 상태로 리셋
+            // 가로 ↔ 세로 회전 시 설정(전체화면/일반화면)에 맞춰 기본 상태 + 1:1 원본 비율로 리셋
             fullDisplay = Prefs.fullDisplay(this)
             videoZoom = 1.0f
+            stretchX = 1.0f
+            stretchY = 1.0f
             panX = 0f
             panY = 0f
             playerView.resizeMode = if (fullDisplay) AspectRatioFrameLayout.RESIZE_MODE_ZOOM
@@ -328,6 +380,8 @@ class MediaPlayerActivity : AppCompatActivity() {
         isAudio = fmt == DocFormat.AUDIO
         errorBox.visibility = View.GONE
         videoZoom = 1.0f
+        stretchX = 1.0f
+        stretchY = 1.0f
         panX = 0f
         panY = 0f
         if (isAudio) {

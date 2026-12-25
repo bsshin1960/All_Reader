@@ -187,6 +187,7 @@ class ViewerActivity : AppCompatActivity(), PdfDocumentView.Listener, TtsReader.
         pagePill.setOnClickListener { askPage() }
 
         pdfView.fullDisplay = Prefs.fullDisplay(this)
+        pdfView.freeStretch = Prefs.freeStretch(this)
         pdfView.listener = this
         setFullScreen(Prefs.fullDisplay(this))
         loadDocument()
@@ -380,6 +381,7 @@ class ViewerActivity : AppCompatActivity(), PdfDocumentView.Listener, TtsReader.
         // 가로 ↔ 세로 회전 시 설정(전체화면/일반화면)에 맞춰 항상 기본 상태로 초기화
         val fd = Prefs.fullDisplay(this)
         pdfView.fullDisplay = fd
+        pdfView.freeStretch = Prefs.freeStretch(this)
         setFullScreen(fd)
         pdfView.post { pdfView.resetZoomToFullWidth() }
     }
@@ -1325,6 +1327,7 @@ class ViewerActivity : AppCompatActivity(), PdfDocumentView.Listener, TtsReader.
         // 설정(전체화면/일반화면)에 맞춰 초기 화면 상태 적용
         val fd = Prefs.fullDisplay(this)
         pdfView.fullDisplay = fd
+        pdfView.freeStretch = Prefs.freeStretch(this)
         setFullScreen(fd)
         for (id in intArrayOf(R.id.action_toc, R.id.action_thumbs, R.id.action_spread))
             toolbar.menu.findItem(id)?.isVisible = !pdfView.isImage
@@ -1373,6 +1376,14 @@ class ViewerActivity : AppCompatActivity(), PdfDocumentView.Listener, TtsReader.
         pagePill.removeCallbacks(hideZoomPill)
         pagePill.postDelayed(hideZoomPill, 1500)
         zoomSheet?.update(zoom)
+    }
+
+    override fun onStretchChanged(label: String) {
+        zoomPill.text = label
+        zoomPill.animate().cancel()
+        zoomPill.alpha = 1f
+        pagePill.removeCallbacks(hideZoomPill)
+        pagePill.postDelayed(hideZoomPill, 1500)
     }
 
     override fun onError(message: String) {

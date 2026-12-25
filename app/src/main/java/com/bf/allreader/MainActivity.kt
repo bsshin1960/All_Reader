@@ -262,6 +262,14 @@ class MainActivity : AppCompatActivity() {
                 else "일반화면: 문서·이미지·동영상 전체 원본이 다 보이도록 표시합니다."
             )
         }
+        bind(R.id.swFreeStretch, Prefs.freeStretch(this)) {
+            Prefs.setFreeStretch(this, it)
+            Ui.toast(
+                this,
+                if (it) "가로·세로 비율 자유 변형 켜짐 (수직/수평 ±10° 핀치로 0.5~2.0배)"
+                else "가로·세로 비율 자유 변형 꺼짐 (기본 전체 비율 확대/축소)"
+            )
+        }
         bind(R.id.swNight, Prefs.night(this)) {
             Prefs.setNight(this, it)
             Ui.toast(this, if (it) "문서 야간 모드: 문서를 열면 쪽이 어둡게 보입니다." else "문서 야간 모드를 껐습니다.")

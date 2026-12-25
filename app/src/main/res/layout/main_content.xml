@@ -205,6 +205,25 @@
                     android:paddingStart="12dp" android:paddingTop="5dp" android:paddingBottom="5dp" android:paddingEnd="6dp">
                     <TextView android:layout_width="30dp" android:layout_height="30dp"
                         android:background="@drawable/icon_circle" android:gravity="center"
+                        android:text="↔" android:textSize="14sp" />
+
+                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp" android:layout_weight="1" android:orientation="vertical">
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:text="가로·세로 비율 자유 변형" android:textColor="@color/ink" android:textSize="15sp" />
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:text="동영상·이미지 두 손가락 수직/수평(±10°)으로 0.5~2.0배" android:textColor="@color/text_sub" android:textSize="12sp" />
+                    </LinearLayout>
+                    <com.google.android.material.switchmaterial.SwitchMaterial android:id="@+id/swFreeStretch"
+                        android:layout_width="wrap_content" android:layout_height="wrap_content" />
+                </LinearLayout>
+                <View android:layout_width="match_parent" android:layout_height="1dp"
+                    android:layout_marginStart="54dp" android:background="@color/card_line" />
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:gravity="center_vertical" android:minHeight="50dp" android:orientation="horizontal"
+                    android:paddingStart="12dp" android:paddingTop="5dp" android:paddingBottom="5dp" android:paddingEnd="6dp">
+                    <TextView android:layout_width="30dp" android:layout_height="30dp"
+                        android:background="@drawable/icon_circle" android:gravity="center"
                         android:text="🌙" android:textSize="14sp" />
 
                     <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
