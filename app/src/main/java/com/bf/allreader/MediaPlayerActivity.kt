@@ -44,9 +44,11 @@ class MediaPlayerActivity : AppCompatActivity() {
         private val SPEEDS = floatArrayOf(0.5f, 0.8f, 1.0f, 1.25f, 1.5f, 2.0f)
         private const val MIN_VIDEO_ZOOM = 0.5f
         private const val MAX_VIDEO_ZOOM = 10.0f
-        private const val MIN_STRETCH = 0.5f
-        private const val MAX_STRETCH = 2.0f
-        private const val AXIS_ANGLE_DEG = 10.0
+        private const val MIN_STRETCH_X = 0.5f
+        private const val MAX_STRETCH_X = 1.0f
+        private const val MIN_STRETCH_Y = 1.0f
+        private const val MAX_STRETCH_Y = 2.0f
+        private const val AXIS_ANGLE_DEG = 20.0
     }
 
     private var player: ExoPlayer? = null
@@ -238,8 +240,8 @@ class MediaPlayerActivity : AppCompatActivity() {
                         val curX = max(1f, detector.currentSpanX)
                         val factor = (curX / prevSpanX).coerceIn(0.85f, 1.15f)
                         prevSpanX = curX
-                        stretchX = (stretchX * factor).coerceIn(MIN_STRETCH, MAX_STRETCH)
-                        if (stretchX in 0.96f..1.04f) stretchX = 1.0f
+                        stretchX = (stretchX * factor).coerceIn(MIN_STRETCH_X, MAX_STRETCH_X)
+                        if (stretchX >= 0.97f) stretchX = 1.0f
                         applyVideoZoomTransform()
                         showStatusBadge("가로 ${(stretchX * 100f).roundToInt()}%")
                     }
@@ -247,8 +249,8 @@ class MediaPlayerActivity : AppCompatActivity() {
                         val curY = max(1f, detector.currentSpanY)
                         val factor = (curY / prevSpanY).coerceIn(0.85f, 1.15f)
                         prevSpanY = curY
-                        stretchY = (stretchY * factor).coerceIn(MIN_STRETCH, MAX_STRETCH)
-                        if (stretchY in 0.96f..1.04f) stretchY = 1.0f
+                        stretchY = (stretchY * factor).coerceIn(MIN_STRETCH_Y, MAX_STRETCH_Y)
+                        if (stretchY <= 1.03f) stretchY = 1.0f
                         applyVideoZoomTransform()
                         showStatusBadge("세로 ${(stretchY * 100f).roundToInt()}%")
                     }

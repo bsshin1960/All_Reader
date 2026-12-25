@@ -249,8 +249,8 @@ class MainActivity : AppCompatActivity() {
         }
         val tvFullSub = findViewById<TextView>(R.id.tvFullDisplaySub)
         fun updateFullSub(on: Boolean) {
-            tvFullSub?.text = if (on) "전체화면 (기본 · 가로/세로 화면 가득 채움)"
-            else "일반화면 (원본 전체가 잘리지 않고 다 보임)"
+            tvFullSub?.text = if (on) "가득 (기본 · 가로/세로 화면 가득 채움)"
+            else "일반 (원본 전체가 잘리지 않고 다 보임)"
         }
         updateFullSub(Prefs.fullDisplay(this))
         bind(R.id.swFullDisplay, Prefs.fullDisplay(this)) {
@@ -258,15 +258,15 @@ class MainActivity : AppCompatActivity() {
             updateFullSub(it)
             Ui.toast(
                 this,
-                if (it) "전체화면: 문서·이미지·동영상을 화면 가득 채워 표시합니다."
-                else "일반화면: 문서·이미지·동영상 전체 원본이 다 보이도록 표시합니다."
+                if (it) "가득: 동영상·이미지를 화면 가득 채워 표시합니다."
+                else "일반: 동영상·이미지 전체 원본이 다 보이도록 표시합니다."
             )
         }
         bind(R.id.swFreeStretch, Prefs.freeStretch(this)) {
             Prefs.setFreeStretch(this, it)
             Ui.toast(
                 this,
-                if (it) "가로·세로 비율 자유 변형 켜짐 (수직/수평 ±10° 핀치로 0.5~2.0배)"
+                if (it) "가로·세로 비율 자유 변형 켜짐 (수평 0.5~1.0배 · 수직 1.0~2.0배)"
                 else "가로·세로 비율 자유 변형 꺼짐 (기본 전체 비율 확대/축소)"
             )
         }

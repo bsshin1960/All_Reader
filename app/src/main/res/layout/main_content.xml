@@ -191,9 +191,9 @@
                     <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
                         android:layout_marginStart="12dp" android:layout_weight="1" android:orientation="vertical">
                         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                            android:text="화면 표시 방식 (전체화면 / 일반화면)" android:textColor="@color/ink" android:textSize="15sp" />
+                            android:text="동영상·이미지 화면 표시 (가득/일반)" android:textColor="@color/ink" android:textSize="15sp" />
                         <TextView android:id="@+id/tvFullDisplaySub" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                            android:text="전체화면 (기본 · 가로/세로 화면 가득 채움)" android:textColor="@color/text_sub" android:textSize="12sp" />
+                            android:text="가득 (기본 · 가로/세로 화면 가득 채움)" android:textColor="@color/text_sub" android:textSize="12sp" />
                     </LinearLayout>
                     <com.google.android.material.switchmaterial.SwitchMaterial android:id="@+id/swFullDisplay"
                         android:layout_width="wrap_content" android:layout_height="wrap_content" />
@@ -212,7 +212,7 @@
                         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
                             android:text="가로·세로 비율 자유 변형" android:textColor="@color/ink" android:textSize="15sp" />
                         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                            android:text="동영상·이미지 두 손가락 수직/수평(±10°)으로 0.5~2.0배" android:textColor="@color/text_sub" android:textSize="12sp" />
+                            android:text="동영상·이미지 수직/수평 변경 (0.5~2.0배)" android:textColor="@color/text_sub" android:textSize="12sp" />
                     </LinearLayout>
                     <com.google.android.material.switchmaterial.SwitchMaterial android:id="@+id/swFreeStretch"
                         android:layout_width="wrap_content" android:layout_height="wrap_content" />

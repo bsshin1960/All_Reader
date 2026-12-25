@@ -287,8 +287,8 @@ class PdfDocumentView @JvmOverloads constructor(
                     val dy = abs(detector.currentSpanY).toDouble()
                     val deg = Math.toDegrees(kotlin.math.atan2(dy, dx))
                     pinchAxis = when {
-                        deg <= 10.0 -> 1
-                        deg >= 80.0 -> 2
+                        deg <= 20.0 -> 1
+                        deg >= 70.0 -> 2
                         else -> 3
                     }
                 } else {
@@ -306,8 +306,8 @@ class PdfDocumentView @JvmOverloads constructor(
                             val curX = max(1f, detector.currentSpanX)
                             val factor = (curX / prevSpanX).coerceIn(0.85f, 1.15f)
                             prevSpanX = curX
-                            stretchX = (stretchX * factor).coerceIn(0.5f, 2.0f)
-                            if (stretchX in 0.96f..1.04f) stretchX = 1.0f
+                            stretchX = (stretchX * factor).coerceIn(0.5f, 1.0f)
+                            if (stretchX >= 0.97f) stretchX = 1.0f
                             listener?.onStretchChanged("가로 ${(stretchX * 100f).roundToInt()}%")
                             invalidate()
                         }
@@ -315,8 +315,8 @@ class PdfDocumentView @JvmOverloads constructor(
                             val curY = max(1f, detector.currentSpanY)
                             val factor = (curY / prevSpanY).coerceIn(0.85f, 1.15f)
                             prevSpanY = curY
-                            stretchY = (stretchY * factor).coerceIn(0.5f, 2.0f)
-                            if (stretchY in 0.96f..1.04f) stretchY = 1.0f
+                            stretchY = (stretchY * factor).coerceIn(1.0f, 2.0f)
+                            if (stretchY <= 1.03f) stretchY = 1.0f
                             listener?.onStretchChanged("세로 ${(stretchY * 100f).roundToInt()}%")
                             invalidate()
                         }
